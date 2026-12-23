@@ -1,0 +1,47 @@
+name: gate
+# Every push: the vendored cubes are their pinned files, the tests, the committed page is what the builder writes, both
+# shipped specs build, and the committed mutation record lists every gated file as CLEAN. The mutation gate itself runs on
+# a release tag and on demand, one runner per file.
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      files: ${{ steps.list.outputs.files }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: the vendored cubes are their pinned files
+        run: node scripts/vendor.mjs --check
+      - name: tests
+        run: node --test test/*.test.mjs
+      - name: the committed page is what the builder writes
+        run: node scripts/make-page.mjs --check
+      - name: both shipped specs build through all eight gates
+        run: |
+          node scripts/foundry.mjs specs/procurement.json
+          node scripts/foundry.mjs specs/site-risk.json
+      - name: the committed mutation record lists every gated file, each CLEAN
+        run: node scripts/gates.mjs --record
+      - name: the gated files, for the mutation gate
+        id: list
+        run: echo "files=$(node scripts/gates.mjs --list)" >> "$GITHUB_OUTPUT"
+  mutation:
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/')
+    needs: gate
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        file: ${{ fromJSON(needs.gate.outputs.files) }}
+    name: mutation gate · ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: CLEAN, with the counts as committed
+        run: |
+          git clone https://github.com/sjgant80-hub/witness.git "$RUNNER_TEMP/witness"
+          git -C "$RUNNER_TEMP/witness" checkout 6b874a1
+          node scripts/gates.mjs --witness "$RUNNER_TEMP/witness/witness.mjs" --check --only "${{ matrix.file }}"

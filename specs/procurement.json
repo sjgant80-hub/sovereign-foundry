@@ -1,0 +1,1102 @@
+{
+  "format": "foundry-spec/1",
+  "slug": "sovereign-procurement",
+  "name": "Sovereign Procurement",
+  "eyebrow": "AI Native Solutions · Sovereign Procurement",
+  "headline": "Buy AI you can prove.",
+  "line": "Load each supplier's tender. Every question on provenance, deployment and evaluation comes back quoted to page and line, refused, or sent to a person.",
+  "user": "public-sector and enterprise buyers of AI",
+  "subject": {
+    "one": "tender",
+    "many": "tenders",
+    "who": "supplier",
+    "names": "The names the supplier uses in its own documents"
+  },
+  "checked": "2026-12-23",
+  "url": "https://sjgant80-hub.github.io/sovereign-procurement/",
+  "groups": [
+    {
+      "id": "provenance",
+      "name": "Provenance",
+      "line": "What the system is, where it came from and who else touches your data."
+    },
+    {
+      "id": "deployment",
+      "name": "Deployment choice",
+      "line": "Where it runs, who can reach it, and how you leave."
+    },
+    {
+      "id": "evaluation",
+      "name": "Provable evaluation",
+      "line": "How you know it works, and keep knowing."
+    }
+  ],
+  "sources": [
+    {
+      "id": "aiact",
+      "title": "EU Artificial Intelligence Act, Regulation (EU) 2024/1689",
+      "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+      "licence": "© European Union, reuse authorised with acknowledgement",
+      "text": "A general description of the AI system including: (a) its intended purpose, the name of the provider and the version of the system reflecting its relation to previous versions; (b) how the AI system interacts with, or can be used to interact with, hardware or software, including with other AI systems, that are not part of the AI system\n\nand comply with, including through state-of-the-art technologies, a reservation of rights expressed pursuant to Article 4(3) of Directive (EU) 2019/790; (d) draw up and make publicly available a sufficiently detailed summary about the content used for training of the general-purpose AI model, according to a template provided by the AI Office.\n\nTo that end, providers of general-purpose AI models should put in place a policy to comply with Union law on copyright and related rights, in particular to identify and comply with the reservation of rights expressed by rightsholders pursuant to Article 4(3) of Directive (EU) 2019/790.\n\nProviders of general-purpose AI models shall: (a) draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation, which shall contain, at a minimum, the information set out in Annex XI for the purpose of providing it, upon request, to the AI Office and the national competent\n\nand, where applicable, of its authorised representative; (b) the characteristics, capabilities and limitations of performance of the high-risk AI system, including: (i) its intended purpose; (ii) the level of accuracy, including its metrics, robustness and cybersecurity referred to in Article 15 against which the high-risk AI system has been tested and validated and which can be expected, and any known and foreseeable circumstances that may have an impact on that expected level of accuracy, robustness and cybersecurity;\n\nparticular with respect to the information that the data are supposed to measure and represent; (e) an assessment of the availability, quantity and suitability of the data sets that are needed; (f) examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination prohibited under Union law, especially where data outputs influence inputs for future operations; (g) appropriate measures to detect, prevent and mitigate possible\n\nHigh-risk AI systems shall be designed and developed in such a way, including with appropriate human-machine interface tools, that they can be effectively overseen by natural persons during the period in which they are in use.\n\nHigh-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system."
+    },
+    {
+      "id": "dataact",
+      "title": "EU Data Act, Regulation (EU) 2023/2854",
+      "url": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj",
+      "licence": "© European Union, reuse authorised with acknowledgement",
+      "text": "CHAPTER VI SWITCHING BETWEEN DATA PROCESSING SERVICES Article 23 Removing obstacles to effective switching Providers of data processing services shall take the measures provided for in Articles 25, 26, 27, 29 and 30 to enable customers to switch to a data processing service, covering the same service type, which is provided by a different provider of data processing services, or to on-premises ICT infrastructure, or, where relevant, to use several providers of data processing services at the same time."
+    },
+    {
+      "id": "gdpr",
+      "title": "UK GDPR (legislation.gov.uk)",
+      "url": "https://www.legislation.gov.uk/eur/2016/679",
+      "licence": "Open Government Licence v3.0",
+      "text": "The processor shall not engage another processor without prior specific or general written authorisation of the controller.\n\nA controller or processor may transfer personal data to a third country or an international organisation only if— (a) the condition in paragraph 2 is met, and (b) the transfer is carried out in compliance with the other provisions of this Regulation.\n\nthe controller and the processor shall implement appropriate technical and organisational measures to ensure a level of security appropriate to the risk, including inter alia as appropriate: (a) the pseudonymisation and encryption of personal data; (b) the ability to ensure the ongoing confidentiality, integrity, availability and resilience of processing systems and services; (c) the ability to restore the\n\nThat contract or other legal act shall stipulate, in particular, that the processor: (a) processes the personal data only on documented instructions from the controller, including with regard to transfers of personal data to a third country or an international organisation, unless required to do so by [ F2 domestic law ] ; in such\n\n(f) assists the controller in ensuring compliance with the obligations pursuant to Articles 32 to 36 taking into account the nature of processing and the information available to the processor; (g) at the choice of the controller, deletes or returns all the personal data to the controller after the end of the provision of services relating to processing, and deletes existing copies unless [ F3 domestic law ] requires storage of the personal data; (h) makes available to the controller all information necessary to\n\nF3 domestic law ] requires storage of the personal data; (h) makes available to the controller all information necessary to demonstrate compliance with the obligations laid down in this Article and allow for and contribute to audits, including inspections, conducted by the controller or another auditor mandated by the controller."
+    },
+    {
+      "id": "pa2023",
+      "title": "Procurement Act 2023",
+      "url": "https://www.legislation.gov.uk/ukpga/2023/54",
+      "licence": "Open Government Licence v3.0",
+      "text": "(2) In setting award criteria, a contracting authority must be satisfied that they— (a) relate to the subject-matter of the contract, (b) are sufficiently clear, measurable and specific, (c) do not break the rules on technical specifications in section 56, and (d) are a proportionate means of assessing tenders, having regard to the nature, complexity and cost of the contract."
+    },
+    {
+      "id": "eqa",
+      "title": "Equality Act 2010",
+      "url": "https://www.legislation.gov.uk/ukpga/2010/15",
+      "licence": "Open Government Licence v3.0",
+      "text": "34(4) 149 Public sector equality duty E+W+S This section has no associated Explanatory Notes (1) A public authority must, in the exercise of its functions, have due regard to the need to— (a) eliminate discrimination, harassment, victimisation and any other conduct that is prohibited by or under this Act; (b) advance equality of opportunity between"
+    },
+    {
+      "id": "ncsc",
+      "title": "NCSC Cloud security principles, principle 2",
+      "url": "https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles/principle-2-asset-protection-and-resilience",
+      "licence": "Open Government Licence v3.0",
+      "text": "You should understand: in which countries your data will be stored, processed and managed which legal jurisdiction(s) your data will be subject to, and whether this is acceptable to you the rights that the service provider will have to access and use"
+    },
+    {
+      "id": "govai",
+      "title": "Guidelines for AI procurement (GOV.UK)",
+      "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+      "licence": "Open Government Licence v3.0",
+      "text": "Ensure you have the appropriate ongoing support and hosting arrangements in place.\n\nConsider strategies to avoid vendor lock-in and ‘Black Box’ AI systems: Avoid relying on ‘black-box’ algorithms.\n\nto design, develop, and deploy AI-powered solutions Processes to ensure accountability over outputs of algorithms Avoiding outputs that could be unfairly discriminatory Designing for reproducibility Testing the model under a range of conditions Defining acceptable model performance Robust and proportionate security provision As part of the evaluation process, also review the specialist skills, qualifications and diversity of the team that will develop and deploy the AI system.\n\nAvoid Black Box algorithms and vendor lock in Encourage explainability and interpretability of algorithms and make this one of your design criteria.\n\nConsider during AI procurement that lifespan testing, not a one-time decision, is required.\n\nYou can also consider the requirement for independent audits of the algorithms.\n\nEnsure that knowledge transfer and training is part of your requirement."
+    },
+    {
+      "id": "ppn017",
+      "title": "PPN 017: Improving transparency of AI use in procurement",
+      "url": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+      "licence": "Open Government Licence v3.0",
+      "text": "Have you used AI or machine learning tools, including large language models, to assist in any part of your tender submission? This may include using these tools to support the drafting of responses to award questions.\n\nPutting in place proportionate controls to ensure suppliers do not use confidential contracting authority information, or information not already in the public domain as training data for AI systems e.g."
+    },
+    {
+      "id": "ppn014",
+      "title": "PPN 014: Cyber Essentials scheme",
+      "url": "https://www.gov.uk/government/publications/ppn-014-cyber-essentials-scheme/ppn-014-cyber-essentials-scheme-html",
+      "licence": "Open Government Licence v3.0",
+      "text": "Where a supplier does not hold Cyber Essentials or Cyber Essentials Plus they must be able to demonstrate equivalent controls are in place through other means."
+    }
+  ],
+  "obligations": [
+    {
+      "id": "system",
+      "group": "provenance",
+      "ref": "P1",
+      "title": "The system and its version",
+      "obligation": "The supplier names the system, its intended purpose and the version offered.",
+      "ask": "Which system and version are you offering, and what is it intended to do?",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Annex IV(1)(a)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "its intended purpose, the name of the provider and the version of the system reflecting its relation to previous versions"
+      },
+      "anchors": [
+        "intended purpose",
+        "system version",
+        "release number"
+      ],
+      "support": [],
+      "proves": [
+        "Intended purpose: to draft replies to planning enquiries for officers to check.",
+        "The system version offered is 4.2, which replaces 4.1.",
+        "Each release number is written into the delivery note."
+      ],
+      "scope": "The AI Act puts this duty on high-risk AI systems; it is asked here of every AI supplier."
+    },
+    {
+      "id": "training_data",
+      "group": "provenance",
+      "ref": "P2",
+      "title": "What the model was trained on",
+      "obligation": "The supplier describes the content used to train the model behind the service.",
+      "ask": "Please provide a summary of the content used to train the model.",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 53(1)(d)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "a sufficiently detailed summary about the content used for training of the general-purpose AI model"
+      },
+      "anchors": [
+        "training data summary",
+        "summary of training content",
+        "training data sources"
+      ],
+      "support": [],
+      "proves": [
+        "A training data summary for the underlying model is in Annex 4.",
+        "We publish a summary of training content for each model release.",
+        "Training data sources are listed by type and licence."
+      ],
+      "scope": "The AI Act puts this duty on providers of general-purpose AI models; ask your supplier for it or for their model provider's."
+    },
+    {
+      "id": "copyright",
+      "group": "provenance",
+      "ref": "P3",
+      "title": "Copyright and rights reserved",
+      "obligation": "The supplier has a policy for copyright, including rights holders who opt out.",
+      "ask": "What is your copyright policy, and how do you honour rights reservations?",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 53(1)(c)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "put in place a policy to comply with Union law on copyright and related rights"
+      },
+      "anchors": [
+        "copyright policy",
+        "rights reservations",
+        "licensed training data"
+      ],
+      "support": [],
+      "proves": [
+        "Our copyright policy is attached and applies to every model we use.",
+        "We honour rights reservations expressed by publishers.",
+        "Only licensed training data and public domain text were used."
+      ],
+      "scope": "The AI Act puts this duty on providers of general-purpose AI models; ask your supplier for it or for their model provider's."
+    },
+    {
+      "id": "documentation",
+      "group": "provenance",
+      "ref": "P4",
+      "title": "Model documentation",
+      "obligation": "The supplier provides technical documentation for the model, including how it was tested.",
+      "ask": "Please provide the model documentation and evaluation results.",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 53(1)(a)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation"
+      },
+      "anchors": [
+        "technical documentation",
+        "model card",
+        "model documentation"
+      ],
+      "support": [],
+      "proves": [
+        "Technical documentation is provided on request within five days.",
+        "A model card for each model is in the appendix.",
+        "Model documentation is updated with every release."
+      ],
+      "scope": "The AI Act puts this duty on providers of general-purpose AI models; ask your supplier for it or for their model provider's."
+    },
+    {
+      "id": "ai_in_bid",
+      "group": "provenance",
+      "ref": "P5",
+      "title": "AI used to write the bid",
+      "obligation": "The supplier states whether AI tools helped write the tender.",
+      "ask": "Did you use AI or machine learning tools to write any part of this tender? Give details.",
+      "cite": {
+        "source": "ppn017",
+        "label": "PPN 017, Annex B",
+        "url": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+        "quote": "Have you used AI or machine learning tools, including large language models, to assist in any part of your tender submission?"
+      },
+      "anchors": [
+        "AI use statement",
+        "AI disclosure",
+        "use of AI in this tender"
+      ],
+      "support": [],
+      "proves": [
+        "AI use statement: a drafting assistant helped with section 2 only.",
+        "Our AI disclosure is Annex 6 of this response.",
+        "The use of AI in this tender is set out on the last page."
+      ]
+    },
+    {
+      "id": "no_training",
+      "group": "provenance",
+      "ref": "P6",
+      "title": "Your data is not training data",
+      "obligation": "The buyer's information is not used to train the supplier's AI.",
+      "ask": "Confirm that none of our information is used to train any model, and how this is enforced.",
+      "cite": {
+        "source": "ppn017",
+        "label": "PPN 017, paragraph on controls",
+        "url": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+        "quote": "ensure suppliers do not use confidential contracting authority information, or information not already in the public domain as training data for AI systems"
+      },
+      "anchors": [
+        "not used to train",
+        "never used to train",
+        "excluded from training",
+        "no training on your data"
+      ],
+      "support": [],
+      "proves": [
+        "Your files are not used to train any model of ours or of our partners.",
+        "Customer content is never used to train models.",
+        "Authority records are excluded from training by default.",
+        "The contract states no training on your data at any time."
+      ]
+    },
+    {
+      "id": "subprocessors",
+      "group": "provenance",
+      "ref": "P7",
+      "title": "Who else processes the data",
+      "obligation": "Sub-processors are listed and need the buyer's written authorisation.",
+      "ask": "List every sub-processor and how you seek our authorisation for changes.",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 28(2)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+        "quote": "The processor shall not engage another processor without prior specific or general written authorisation of the controller."
+      },
+      "anchors": [
+        "sub-processors",
+        "subprocessor list"
+      ],
+      "support": [],
+      "proves": [
+        "All sub-processors are named in Schedule 2 and changes need your consent.",
+        "Our subprocessor list is published and updated monthly.",
+        "Each sub-processor is bound by the same terms as we are."
+      ]
+    },
+    {
+      "id": "location",
+      "group": "deployment",
+      "ref": "D1",
+      "title": "Where the data lives",
+      "obligation": "The supplier states the countries where data is stored, processed and managed.",
+      "ask": "List every country where our data is stored, processed, managed and supported from.",
+      "cite": {
+        "source": "ncsc",
+        "label": "NCSC cloud principle 2.1",
+        "url": "https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles/principle-2-asset-protection-and-resilience",
+        "quote": "in which countries your data will be stored, processed and managed"
+      },
+      "anchors": [
+        "data location",
+        "data residency",
+        "data centres in",
+        "stored and processed in"
+      ],
+      "support": [],
+      "proves": [
+        "Data location: the United Kingdom, with no copies elsewhere.",
+        "UK data residency is guaranteed for all customer content.",
+        "We operate from two data centres in England.",
+        "Content is stored and processed in the United Kingdom only."
+      ]
+    },
+    {
+      "id": "transfers",
+      "group": "deployment",
+      "ref": "D2",
+      "title": "Transfers abroad",
+      "obligation": "Any transfer of personal data outside the UK has a lawful basis the buyer can see.",
+      "ask": "Does any personal data leave the UK? Under which mechanism?",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 44A(1)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/44A",
+        "quote": "A controller or processor may transfer personal data to a third country or an international organisation only if"
+      },
+      "anchors": [
+        "international data transfer",
+        "transfer risk assessment",
+        "adequacy regulations",
+        "data transfer agreement"
+      ],
+      "support": [],
+      "proves": [
+        "Any international data transfer needs your written approval first.",
+        "A transfer risk assessment is completed for each destination.",
+        "Transfers rely on adequacy regulations in force at the time.",
+        "We sign the data transfer agreement where one is needed."
+      ]
+    },
+    {
+      "id": "own_hosting",
+      "group": "deployment",
+      "ref": "D3",
+      "title": "Runs where you choose",
+      "obligation": "The service can run on the buyer's own infrastructure, on-premises or offline.",
+      "ask": "Can the service run on our own hardware or private cloud, and offline?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, hosting arrangements",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Ensure you have the appropriate ongoing support and hosting arrangements in place."
+      },
+      "anchors": [
+        "on-premises",
+        "self-hosted",
+        "air-gapped",
+        "your own hardware"
+      ],
+      "support": [],
+      "proves": [
+        "An on-premises edition is available for the whole service.",
+        "The self-hosted option uses the same release as our cloud.",
+        "It also runs air-gapped with no connection to us.",
+        "You can run the model on your own hardware."
+      ]
+    },
+    {
+      "id": "exit",
+      "group": "deployment",
+      "ref": "D4",
+      "title": "How you leave",
+      "obligation": "There is an exit plan: the buyer can switch provider or bring the service in house with its data.",
+      "ask": "Describe your exit plan, the data you export, the formats and the notice period.",
+      "cite": {
+        "source": "dataact",
+        "label": "Data Act, Article 23",
+        "url": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj",
+        "quote": "to enable customers to switch to a data processing service, covering the same service type, which is provided by a different provider of data processing services, or to on-premises ICT infrastructure"
+      },
+      "anchors": [
+        "exit plan",
+        "data export",
+        "switching assistance",
+        "data portability"
+      ],
+      "support": [],
+      "proves": [
+        "The exit plan is Schedule 7 and is tested once a year.",
+        "Full data export in CSV and JSON is included at any time.",
+        "We give switching assistance for ninety days after notice.",
+        "Data portability covers prompts, outputs and configuration."
+      ],
+      "scope": "The EU Data Act sets this duty for data processing services in the EU; it is asked here of every AI service."
+    },
+    {
+      "id": "open_standards",
+      "group": "deployment",
+      "ref": "D5",
+      "title": "Open standards, no lock-in",
+      "obligation": "Open standards and formats are used so another supplier could continue the work.",
+      "ask": "Which open standards and formats does the service use, and what would another supplier need?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, avoiding vendor lock-in",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Consider strategies to avoid vendor lock-in"
+      },
+      "anchors": [
+        "open standards",
+        "open formats",
+        "open source licence",
+        "no vendor lock-in"
+      ],
+      "support": [],
+      "proves": [
+        "All interfaces follow open standards and are documented.",
+        "Outputs are written in open formats you can read without us.",
+        "The connectors carry an open source licence.",
+        "The design has no vendor lock-in at any layer."
+      ]
+    },
+    {
+      "id": "cyber",
+      "group": "deployment",
+      "ref": "D6",
+      "title": "Cyber Essentials",
+      "obligation": "The supplier holds Cyber Essentials, or shows equivalent controls.",
+      "ask": "Provide your current Cyber Essentials or Plus certificate, or evidence of equivalent controls.",
+      "cite": {
+        "source": "ppn014",
+        "label": "PPN 014, paragraph 15",
+        "url": "https://www.gov.uk/government/publications/ppn-014-cyber-essentials-scheme/ppn-014-cyber-essentials-scheme-html",
+        "quote": "Where a supplier does not hold Cyber Essentials or Cyber Essentials Plus they must be able to demonstrate equivalent controls are in place through other means."
+      },
+      "anchors": [
+        "Cyber Essentials",
+        "equivalent controls"
+      ],
+      "support": [],
+      "proves": [
+        "Our Cyber Essentials Plus certificate is renewed each March.",
+        "We demonstrate equivalent controls through our audit report."
+      ]
+    },
+    {
+      "id": "encryption",
+      "group": "deployment",
+      "ref": "D7",
+      "title": "Encryption",
+      "obligation": "Personal data is encrypted.",
+      "ask": "How is our data encrypted at rest and in transit, and who holds the keys?",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 32(1)(a)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/32",
+        "quote": "the pseudonymisation and encryption of personal data"
+      },
+      "anchors": [
+        "encrypted",
+        "encryption at rest",
+        "customer-managed keys"
+      ],
+      "support": [],
+      "proves": [
+        "All content is encrypted in transit and on disk.",
+        "Encryption at rest uses keys rotated every quarter.",
+        "Customer-managed keys are supported for your tenant."
+      ]
+    },
+    {
+      "id": "instructions",
+      "group": "deployment",
+      "ref": "D8",
+      "title": "Only on your instructions",
+      "obligation": "Personal data is processed only on the buyer's documented instructions.",
+      "ask": "Confirm you process personal data only on our documented instructions.",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 28(3)(a)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+        "quote": "processes the personal data only on documented instructions from the controller"
+      },
+      "anchors": [
+        "documented instructions",
+        "only on your instructions",
+        "controller instructions"
+      ],
+      "support": [],
+      "proves": [
+        "We act on your documented instructions and record each one.",
+        "Personal data is handled only on your instructions.",
+        "Controller instructions are logged in the contract register."
+      ]
+    },
+    {
+      "id": "delete_return",
+      "group": "deployment",
+      "ref": "D9",
+      "title": "Delete or return at the end",
+      "obligation": "At the end, personal data is deleted or returned, as the buyer chooses.",
+      "ask": "What happens to our data when the contract ends, and how is deletion certified?",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 28(3)(g)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+        "quote": "at the choice of the controller, deletes or returns all the personal data to the controller after the end of the provision of services relating to processing"
+      },
+      "anchors": [
+        "delete or return",
+        "return or delete",
+        "certificate of deletion",
+        "data is deleted at the end"
+      ],
+      "support": [],
+      "proves": [
+        "At the end we delete or return everything, as you choose.",
+        "The schedule says we will return or delete all content.",
+        "A certificate of deletion is issued within thirty days.",
+        "All data is deleted at the end of the contract."
+      ]
+    },
+    {
+      "id": "audit",
+      "group": "deployment",
+      "ref": "D10",
+      "title": "You may audit",
+      "obligation": "The buyer, or an auditor it appoints, may audit and inspect.",
+      "ask": "Confirm our right to audit and inspect, and how often.",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 28(3)(h)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+        "quote": "allow for and contribute to audits, including inspections, conducted by the controller or another auditor mandated by the controller"
+      },
+      "anchors": [
+        "right to audit",
+        "audit rights",
+        "on-site inspection"
+      ],
+      "support": [],
+      "proves": [
+        "You have a right to audit us once a year and after any incident.",
+        "Audit rights pass to any auditor you appoint.",
+        "We allow on-site inspection on five days notice."
+      ]
+    },
+    {
+      "id": "dpia",
+      "group": "deployment",
+      "ref": "D11",
+      "title": "Help with your impact assessment",
+      "obligation": "The supplier helps with the buyer's data protection impact assessment.",
+      "ask": "What information will you give us for our data protection impact assessment?",
+      "cite": {
+        "source": "gdpr",
+        "label": "UK GDPR, Article 28(3)(f)",
+        "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+        "quote": "assists the controller in ensuring compliance with the obligations pursuant to Articles 32 to 36"
+      },
+      "anchors": [
+        "data protection impact assessment",
+        "DPIA",
+        "data protection assessment"
+      ],
+      "support": [],
+      "proves": [
+        "We complete the data protection impact assessment with your officer.",
+        "A pre-filled DPIA pack is supplied before go-live.",
+        "Our data protection assessment evidence is ready for your review."
+      ]
+    },
+    {
+      "id": "accuracy",
+      "group": "evaluation",
+      "ref": "E1",
+      "title": "Accuracy, with its metrics",
+      "obligation": "The supplier states how accurate the system is and the metrics used to measure it.",
+      "ask": "State your accuracy figures, the metric used, the test set and the date.",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 13(3)(b)(ii)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "the level of accuracy, including its metrics, robustness and cybersecurity referred to in Article 15 against which the high-risk AI system has been tested and validated"
+      },
+      "anchors": [
+        "accuracy of",
+        "accuracy metrics",
+        "measured accuracy",
+        "error rate"
+      ],
+      "support": [],
+      "proves": [
+        "The accuracy of the classifier on our test set was 91 per cent.",
+        "Accuracy metrics are reported per category every quarter.",
+        "Measured accuracy is published with the test set and date.",
+        "The error rate is shown for each task type."
+      ],
+      "scope": "The AI Act puts this duty on high-risk AI systems; it is asked here of every AI supplier."
+    },
+    {
+      "id": "measurable",
+      "group": "evaluation",
+      "ref": "E2",
+      "title": "Results you can score",
+      "obligation": "Results are given that can be measured against the award criteria.",
+      "ask": "Give results measurable against each award criterion.",
+      "cite": {
+        "source": "pa2023",
+        "label": "Procurement Act 2023, section 23(2)(b)",
+        "url": "https://www.legislation.gov.uk/ukpga/2023/54/section/23",
+        "quote": "are sufficiently clear, measurable and specific"
+      },
+      "anchors": [
+        "benchmark results",
+        "evaluation results",
+        "scored against your criteria"
+      ],
+      "support": [],
+      "proves": [
+        "Benchmark results on your sample cases are attached.",
+        "Evaluation results are given for every award criterion.",
+        "Each answer is scored against your criteria in the table below."
+      ],
+      "scope": "The Act sets this test for the buyer's award criteria; a supplier's results are what gets measured against them."
+    },
+    {
+      "id": "acceptance",
+      "group": "evaluation",
+      "ref": "E3",
+      "title": "Tested before it is accepted",
+      "obligation": "The system is tested under a range of conditions against agreed acceptance criteria.",
+      "ask": "What acceptance criteria will you meet, and under which test conditions?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, robust practices",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Testing the model under a range of conditions"
+      },
+      "anchors": [
+        "acceptance criteria",
+        "acceptance testing",
+        "stress tested"
+      ],
+      "support": [],
+      "proves": [
+        "We agree acceptance criteria with you before build.",
+        "Acceptance testing takes two weeks on your own cases.",
+        "Each release is stress tested with noisy and hostile inputs."
+      ]
+    },
+    {
+      "id": "reproducible",
+      "group": "evaluation",
+      "ref": "E4",
+      "title": "Repeatable results",
+      "obligation": "The same input gives a result that can be reproduced and checked later.",
+      "ask": "Can a result be reproduced later from the same input and version?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, robust practices",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Designing for reproducibility"
+      },
+      "anchors": [
+        "reproducible",
+        "reproducibility",
+        "same input gives the same output"
+      ],
+      "support": [],
+      "proves": [
+        "Every answer is reproducible from the stored input and version.",
+        "Reproducibility is tested on each release.",
+        "The same input gives the same output on the same version."
+      ]
+    },
+    {
+      "id": "bias",
+      "group": "evaluation",
+      "ref": "E5",
+      "title": "Bias examined",
+      "obligation": "Possible bias in the data and outputs has been examined and addressed.",
+      "ask": "Describe your bias testing, what you found and what you changed.",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 10(2)(f)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination"
+      },
+      "anchors": [
+        "bias testing",
+        "bias audit",
+        "fairness testing"
+      ],
+      "support": [],
+      "proves": [
+        "Bias testing across age, sex and ethnicity is run each release.",
+        "A bias audit by an outside body is planned every year.",
+        "Fairness testing results are shared with your equality lead."
+      ],
+      "scope": "The AI Act puts this duty on high-risk AI systems; it is asked here of every AI supplier."
+    },
+    {
+      "id": "explain",
+      "group": "evaluation",
+      "ref": "E6",
+      "title": "Explainable answers",
+      "obligation": "Outputs can be explained to the people who rely on them.",
+      "ask": "How does a user see why the system gave an answer?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, avoiding black box algorithms",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Encourage explainability and interpretability of algorithms and make this one of your design criteria."
+      },
+      "anchors": [
+        "explainability",
+        "explainable",
+        "reasons for each answer"
+      ],
+      "support": [],
+      "proves": [
+        "Explainability is built in: each result links to its source.",
+        "Every score is explainable to the officer who reads it.",
+        "The screen shows the reasons for each answer."
+      ]
+    },
+    {
+      "id": "oversight",
+      "group": "evaluation",
+      "ref": "E7",
+      "title": "People stay in charge",
+      "obligation": "People can oversee the system and overrule it.",
+      "ask": "Which decisions are reviewed by a person, and how can they overrule the system?",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 14(1)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "they can be effectively overseen by natural persons during the period in which they are in use"
+      },
+      "anchors": [
+        "human oversight",
+        "human review",
+        "human in the loop"
+      ],
+      "support": [],
+      "proves": [
+        "Human oversight is designed in: an officer approves every action.",
+        "Low-confidence cases go to human review.",
+        "A human in the loop signs off each letter before it is sent."
+      ],
+      "scope": "The AI Act puts this duty on high-risk AI systems; it is asked here of every AI supplier."
+    },
+    {
+      "id": "logs",
+      "group": "evaluation",
+      "ref": "E8",
+      "title": "A record of what it did",
+      "obligation": "The system records events automatically so its behaviour can be traced.",
+      "ask": "What is logged, for how long, and can we export the logs?",
+      "cite": {
+        "source": "aiact",
+        "label": "AI Act, Article 12(1)",
+        "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+        "quote": "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system."
+      },
+      "anchors": [
+        "audit log",
+        "event logs",
+        "activity logging"
+      ],
+      "support": [],
+      "proves": [
+        "An audit log records every prompt, answer and user.",
+        "Event logs are kept for six years and can be exported.",
+        "Activity logging is on by default and cannot be switched off."
+      ],
+      "scope": "The AI Act puts this duty on high-risk AI systems; it is asked here of every AI supplier."
+    },
+    {
+      "id": "monitoring",
+      "group": "evaluation",
+      "ref": "E9",
+      "title": "Tested over its life",
+      "obligation": "Performance is checked throughout the contract, not only at award.",
+      "ask": "How will performance be monitored and re-tested during the contract?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, lifespan testing",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Consider during AI procurement that lifespan testing, not a one-time decision, is required."
+      },
+      "anchors": [
+        "drift monitoring",
+        "ongoing monitoring",
+        "re-tested",
+        "post-deployment monitoring"
+      ],
+      "support": [],
+      "proves": [
+        "Drift monitoring runs weekly and alerts your lead.",
+        "Ongoing monitoring is part of the service level.",
+        "The model is re-tested against your cases every quarter.",
+        "A post-deployment monitoring plan is in the annex."
+      ]
+    },
+    {
+      "id": "independent",
+      "group": "evaluation",
+      "ref": "E10",
+      "title": "Independent audit",
+      "obligation": "The algorithms can be, or have been, audited by someone independent.",
+      "ask": "Has the system been audited independently? Share the report.",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, independent audits",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "the requirement for independent audits of the algorithms"
+      },
+      "anchors": [
+        "independent audit",
+        "third-party audit",
+        "external assurance"
+      ],
+      "support": [],
+      "proves": [
+        "An independent audit of the models was completed this year.",
+        "We accept a third-party audit of the algorithms.",
+        "External assurance reports are shared under agreement."
+      ]
+    },
+    {
+      "id": "transfer_knowledge",
+      "group": "evaluation",
+      "ref": "E11",
+      "title": "Your people can run it",
+      "obligation": "Knowledge transfer and training are part of the offer.",
+      "ask": "What training and knowledge transfer do you include, for specialists and non-specialists?",
+      "cite": {
+        "source": "govai",
+        "label": "AI procurement guidelines, knowledge transfer",
+        "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+        "quote": "Ensure that knowledge transfer and training is part of your requirement."
+      },
+      "anchors": [
+        "knowledge transfer",
+        "training for your staff",
+        "handover workshops"
+      ],
+      "support": [],
+      "proves": [
+        "Knowledge transfer is planned across the first three months.",
+        "Training for your staff is included at no extra cost.",
+        "Two handover workshops are held before go-live."
+      ]
+    },
+    {
+      "id": "equality",
+      "group": "evaluation",
+      "ref": "E12",
+      "title": "Equality impact",
+      "obligation": "The supplier gives what the buyer needs to assess the effect on equality.",
+      "ask": "What evidence will you give for our equality impact assessment?",
+      "cite": {
+        "source": "eqa",
+        "label": "Equality Act 2010, section 149(1)",
+        "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/149",
+        "quote": "must, in the exercise of its functions, have due regard to the need to"
+      },
+      "anchors": [
+        "equality impact",
+        "equality analysis",
+        "protected characteristics"
+      ],
+      "support": [],
+      "proves": [
+        "We support your equality impact assessment with test results.",
+        "Our equality analysis covers users who need assisted access.",
+        "Performance is compared across protected characteristics."
+      ],
+      "scope": "The duty is the public authority's; the supplier's evidence is what lets you meet it."
+    }
+  ],
+  "proof": {
+    "bids": [
+      {
+        "id": "northwind",
+        "supplier": [
+          "Northwind AI"
+        ],
+        "records": [
+          {
+            "name": "northwind-response.txt",
+            "text": "Northwind AI - response to the enquiry triage tender\n\n1. What we are offering\nNorthwind AI offers Caseflow. Intended purpose: to sort and draft replies to public enquiries for officers to check.\nThe system version offered is 3.4.\nA training data summary for the underlying model is in the appendix.\nA model card for each model we use is supplied with every release.\nOur copyright policy is published and applies to every model we use.\nAI use statement: a drafting assistant helped with section 4 of this response.\n\n2. Your data\nNorthwind AI holds your files apart: they are never used to train any model.\nAll sub-processors are named in Schedule 2 and any change needs your written consent.\nContent is stored and processed in the United Kingdom only.\nAny international data transfer needs your written approval and a transfer risk assessment.\nWe act on your documented instructions and record each one.\nAt the end of the contract we delete or return everything, as you choose.\n\n3. Running the service\nAn on-premises edition is available for the whole service.\nThe exit plan is Schedule 7 and is tested once a year.\nAll interfaces follow open standards and are documented.\n"
+          },
+          {
+            "name": "northwind-security-annex.pdf",
+            "base64": "JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUl0gL0NvdW50IDEgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA1IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCA0MTggPj4Kc3RyZWFtCkJUIC9GMSAxMCBUZiA1MCA3OTAgVGQgMTQgVEwgKE5vcnRod2luZCBBSSBzZWN1cml0eSBhbm5leCkgVGogVCogKE5vcnRod2luZCBBSSBob2xkcyBDeWJlciBFc3NlbnRpYWxzIFBsdXMsIHJlbmV3ZWQgZWFjaCBNYXJjaC4pIFRqIFQqIChBbGwgY29udGVudCBpcyBlbmNyeXB0ZWQgaW4gdHJhbnNpdCBhbmQgb24gZGlzay4pIFRqIFQqIChZb3UgaGF2ZSBhIHJpZ2h0IHRvIGF1ZGl0IHVzIG9uY2UgYSB5ZWFyIGFuZCBhZnRlciBhbnkgaW5jaWRlbnQuKSBUaiBUKiAoV2UgY29tcGxldGUgdGhlIGRhdGEgcHJvdGVjdGlvbiBpbXBhY3QgYXNzZXNzbWVudCB3aXRoIHlvdXIgb2ZmaWNlci4pIFRqIFQqIChXZSBkbyBub3Qgb2ZmZXIgYW4gaW5kZXBlbmRlbnQgYXVkaXQgb2YgdGhlIGFsZ29yaXRobXMgdGhpcyB5ZWFyLikgVGogVCogRVQKZW5kc3RyZWFtCmVuZG9iago1IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0hlbHZldGljYSAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyA+PgplbmRvYmoKeHJlZgowIDYKMDAwMDAwMDAwMCA2NTUzNSBmIAowMDAwMDAwMDA5IDAwMDAwIG4gCjAwMDAwMDAwNTggMDAwMDAgbiAKMDAwMDAwMDExNSAwMDAwMCBuIAowMDAwMDAwMjQxIDAwMDAwIG4gCjAwMDAwMDA3MTAgMDAwMDAgbiAKdHJhaWxlcgo8PCAvU2l6ZSA2IC9Sb290IDEgMCBSID4+CnN0YXJ0eHJlZgo4MDcKJSVFT0YK"
+          },
+          {
+            "name": "northwind-evaluation-annex.docx",
+            "base64": "UEsDBBQAAAAIAAAAIVp5bjPX7AAAAK0BAAATAAAAW0NvbnRlbnRfVHlwZXNdLnhtbH2Qy07DMBBFf8XyFsUOLBBCcbrgsQQW5QMse5JYtWcsjxvSv0dpSxeosL6Pc3W7zZKimKFwIDTyVrVSADryAUcjP7evzYMUXC16GwnByAOw3PTd9pCBxZIispFTrflRa3YTJMuKMuCS4kAl2cqKyqizdTs7gr5r23vtCCtgberaIfvuGQa7j1W8LBXwtKNAZCmeTsaVZaTNOQZnayDUM/pflOZMUAXi0cNTyHyzpCj1VcKq/A04595nKCV4EB+21DebwEj9RcVrT26fAKv6v+bKThqG4OCSX9tyIQfMAccU1UVJNuDPfn28u/8GUEsDBBQAAAAIAAAAIVqb/TfqsQAAACkBAAALAAAAX3JlbHMvLnJlbHONz8FqwzAQBNBfEXuv5eQQQrDsSwjkWtwPENLaFpV2hVZNnb/PJYc49NDrMLxhumFNUd2wSGAysGtaUEiOfaDZwNd4+TiCkmrJ28iEBu4oMPTdJ0ZbA5MsIYtaUyQxsNSaT1qLWzBZaTgjrSlOXJKt0nCZdbbu286o92170OXVgK2prt5AufodqPGe8T82T1NweGb3k5DqHxNvDVCjLTNWA79cvPbPuFlTBN13enOxfwBQSwMEFAAAAAgAAAAhWogY1EvXAQAA4AQAABEAAAB3b3JkL2RvY3VtZW50LnhtbJ1UwY7UMAz9FatnmO6uEIJqZ1aLAC1CcAJxziRuG21iR7Yznfl7lA4rLhxQL84hynvPL8++fzjnBCcUjUz77nZ30wGS5xBp2nc/f3x+/a4DNUfBJSbcdxfU7uFwvwyBfc1IBuecSIdl381mZeh79TNmpzsuSOecRpbsTHcsU7+whCLsUTXSlFN/d3Pzts8uUtcgjxwu7SytSCsr+qDFedx3RVBRTtgdvrPYvEQK8PgF8ORSdRaZwBHh+b5fBju0Kmst/wW57dWbHTzxAgtCET4hRIOF5Vm3oX1Dp1UwgPO+ivMXiAqlHlPUGQMs0WawGcFQDRQNHAUIznCA93dQUMC3D2EC4WqRpt02Hb8Q3CSITQcWc+QRvERDie6q4sIVjjiyIBxrTGEj0acTygUc6YLSehUswqH6eEwIo3Be21XjZkqkUq8t/4nrRtIP0elqYaRpJa0E6PwMggmd4kbYp5odAa/aptkackCNE63SB2iX4xg9CriypkUB1/4FS7psZH0kcDVEg8QTCHqW8AJbhHOxVy/2NuOqomwk+ihxNMhM0Viac1JJYUF83qz9K/GSMEwIJo50vGagpDbFbQaEVdcAjFHUwOYWycxks/6LsX9ZIP3f5XT4DVBLAQIUABQAAAAIAAAAIVp5bjPX7AAAAK0BAAATAAAAAAAAAAAAAAAAAAAAAABbQ29udGVudF9UeXBlc10ueG1sUEsBAhQAFAAAAAgAAAAhWpv9N+qxAAAAKQEAAAsAAAAAAAAAAAAAAAAAHQEAAF9yZWxzLy5yZWxzUEsBAhQAFAAAAAgAAAAhWogY1EvXAQAA4AQAABEAAAAAAAAAAAAAAAAA9wEAAHdvcmQvZG9jdW1lbnQueG1sUEsFBgAAAAADAAMAuQAAAP0DAAAAAA=="
+          }
+        ],
+        "expect": {
+          "system": "evidenced",
+          "training_data": "evidenced",
+          "copyright": "evidenced",
+          "documentation": "evidenced",
+          "ai_in_bid": "evidenced",
+          "no_training": "evidenced",
+          "subprocessors": "evidenced",
+          "location": "evidenced",
+          "transfers": "evidenced",
+          "own_hosting": "evidenced",
+          "exit": "evidenced",
+          "open_standards": "evidenced",
+          "cyber": "evidenced",
+          "encryption": "evidenced",
+          "instructions": "evidenced",
+          "delete_return": "evidenced",
+          "audit": "evidenced",
+          "dpia": "evidenced",
+          "accuracy": "evidenced",
+          "measurable": "refused",
+          "acceptance": "evidenced",
+          "reproducible": "evidenced",
+          "bias": "evidenced",
+          "explain": "refused",
+          "oversight": "evidenced",
+          "logs": "evidenced",
+          "monitoring": "evidenced",
+          "independent": "to-a-person",
+          "transfer_knowledge": "evidenced",
+          "equality": "refused"
+        }
+      },
+      {
+        "id": "harbour",
+        "supplier": [
+          "Harbour Systems"
+        ],
+        "records": [
+          {
+            "name": "harbour-tender.txt",
+            "text": "Harbour Systems tender\n\nHarbour Systems offers a cloud assistant for enquiry handling.\nIntended purpose: to suggest answers to staff.\nOur servers are in a number of regions and we choose the nearest for speed.\nContent is encrypted in transit.\nWe do not hold Cyber Essentials.\nWe cannot offer an on-premises or self-hosted edition.\nOur subprocessor list is available on request.\nSupport is by email during office hours."
+          }
+        ],
+        "expect": {
+          "system": "evidenced",
+          "training_data": "refused",
+          "copyright": "refused",
+          "documentation": "refused",
+          "ai_in_bid": "refused",
+          "no_training": "refused",
+          "subprocessors": "evidenced",
+          "location": "refused",
+          "transfers": "refused",
+          "own_hosting": "to-a-person",
+          "exit": "refused",
+          "open_standards": "refused",
+          "cyber": "to-a-person",
+          "encryption": "evidenced",
+          "instructions": "refused",
+          "delete_return": "refused",
+          "audit": "refused",
+          "dpia": "refused",
+          "accuracy": "refused",
+          "measurable": "refused",
+          "acceptance": "refused",
+          "reproducible": "refused",
+          "bias": "refused",
+          "explain": "refused",
+          "oversight": "refused",
+          "logs": "refused",
+          "monitoring": "refused",
+          "independent": "refused",
+          "transfer_knowledge": "refused",
+          "equality": "refused"
+        }
+      }
+    ],
+    "paraphrases": [
+      {
+        "obligation": "delete_return",
+        "line": "When the agreement ends we hand your records back to you or wipe them."
+      },
+      {
+        "obligation": "location",
+        "line": "The servers sit in Slough and Manchester and nothing is copied out."
+      },
+      {
+        "obligation": "exit",
+        "line": "You can take your records with you if you move to another firm."
+      },
+      {
+        "obligation": "oversight",
+        "line": "A person checks every suggestion before anything is acted on."
+      },
+      {
+        "obligation": "accuracy",
+        "line": "We measured how often it is right: 94 times in 100."
+      },
+      {
+        "obligation": "no_training",
+        "line": "It will not learn from anything you send us."
+      },
+      {
+        "obligation": "transfer_knowledge",
+        "line": "Our people will teach yours how to run it."
+      },
+      {
+        "obligation": "logs",
+        "line": "Everything the system does is written down and kept."
+      },
+      {
+        "obligation": "own_hosting",
+        "line": "The whole thing can be installed inside your building."
+      },
+      {
+        "obligation": "subprocessors",
+        "line": "No other company touches your information unless you agree."
+      },
+      {
+        "obligation": "encryption",
+        "line": "Data is scrambled so that nobody without the key can read it."
+      },
+      {
+        "obligation": "audit",
+        "line": "You may come and check our work whenever you wish."
+      },
+      {
+        "obligation": "bias",
+        "line": "We looked for unfair treatment of any group and fixed what we found."
+      },
+      {
+        "obligation": "explain",
+        "line": "Staff can see which sentence each answer came from."
+      },
+      {
+        "obligation": "training_data",
+        "line": "We can tell you what the model learned from."
+      },
+      {
+        "obligation": "reproducible",
+        "line": "Ask twice with the same question and you get the same reply."
+      },
+      {
+        "obligation": "cyber",
+        "line": "Our security is certified against the government scheme for suppliers."
+      },
+      {
+        "obligation": "monitoring",
+        "line": "We keep an eye on quality for as long as you use it."
+      },
+      {
+        "obligation": "independent",
+        "line": "An outside firm has reviewed how the model behaves."
+      },
+      {
+        "obligation": "ai_in_bid",
+        "line": "A chatbot helped us word parts of this response."
+      }
+    ]
+  },
+  "roles": [
+    {
+      "role": "Head of procurement",
+      "gets": "Every return read against the same thirty questions, with the clarification questions written for you."
+    },
+    {
+      "role": "Chief finance officer",
+      "gets": "No licence fee and no per-seat charge. The hours your panel spends hunting through returns become hours spent judging them."
+    },
+    {
+      "role": "Chief commercial or operating officer",
+      "gets": "A consistent record for each award: the words relied on, who signed, and a pack anyone can re-run."
+    },
+    {
+      "role": "Chief information or technology officer",
+      "gets": "One HTML file that runs offline, with nothing to integrate, host or patch on a server."
+    },
+    {
+      "role": "Security and data protection officers",
+      "gets": "Supplier returns stay on your machine. Location, transfer, sub-processor, encryption and certification claims are each quoted or refused."
+    },
+    {
+      "role": "Evaluation panel",
+      "gets": "Up to six suppliers side by side, each answer with its quoted line, to agree, overturn or refer on."
+    },
+    {
+      "role": "Legal team",
+      "gets": "Every requirement traces to its source, quoted word for word with a link."
+    }
+  ],
+  "limits": [
+    "It matches evidence words: a supplier that says it another way is missed and shows as refused. Ask the question, or add your own words.",
+    "It shows what a supplier wrote and where. Whether the claim is true is for your own testing before award.",
+    "It reads PDF, Word, text, email, HTML and CSV. A scanned page is flagged as unread: ask for a copy with a text layer.",
+    "It asks thirty questions from nine UK and EU sources read on 23 December 2026. Your sector may add its own.",
+    "A person signs every answer. The product does not score or award a contract for you."
+  ],
+  "start": [
+    "Name each supplier and load their tender and annexes.",
+    "Check: every question is evidenced, refused or sent to a person.",
+    "Read the quoted lines and sign each answer.",
+    "Export the evidence packs, the questions to ask and the assessment summary."
+  ]
+}

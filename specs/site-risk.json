@@ -1,0 +1,533 @@
+{
+  "format": "foundry-spec/1",
+  "slug": "sovereign-site-risk",
+  "name": "Sovereign Site Risk",
+  "eyebrow": "AI Native Solutions · Sovereign Site Risk",
+  "headline": "Check them before they start.",
+  "line": "Load each contractor's health and safety file. Every duty comes back quoted to page and line, refused, or sent to a person.",
+  "user": "site managers and principal contractors",
+  "subject": {
+    "one": "contractor file",
+    "many": "contractor files",
+    "who": "contractor",
+    "names": "The names the contractor uses in its own documents"
+  },
+  "checked": "2026-12-23",
+  "url": "",
+  "groups": [
+    {
+      "id": "plan",
+      "name": "Before the work",
+      "line": "What could hurt someone, and how the job is planned around it."
+    },
+    {
+      "id": "people",
+      "name": "The people",
+      "line": "Who advises, who is trained and who has been told."
+    },
+    {
+      "id": "onsite",
+      "name": "On site",
+      "line": "Emergencies, neighbours, insurance and reporting."
+    }
+  ],
+  "sources": [
+    {
+      "id": "mhswr",
+      "title": "Management of Health and Safety at Work Regulations 1999",
+      "url": "https://www.legislation.gov.uk/uksi/1999/3242",
+      "licence": "Open Government Licence v3.0",
+      "text": "—(1) Every employer shall make a suitable and sufficient assessment of— (a) the risks to the health and safety of his employees to which they are exposed whilst they are at work; and (b) the risks to the health and safety of persons not in his employment arising out of\n\n(3) Any assessment such as is referred to in paragraph (1) or (2) shall be reviewed by the employer or [ F3 relevant self-employed person ] who made it if— (a) there is reason to suspect that it is no longer valid; or (b) there has been a significant\n\n—(1) Every employer shall, subject to paragraphs (6) and (7), appoint one or more competent persons to assist him in undertaking the measures he needs to take to comply with the requirements and prohibitions imposed upon him by or under the relevant statutory provisions F1 ....\n\n(2) Every employer shall ensure that his employees are provided with adequate health and safety training— (a) on their being recruited into the employer’s undertaking; and (b) on their being exposed to new or increased risks because of— (i) their\n\n—(1) Every employer shall provide his employees with comprehensible and relevant information on— (a) the risks to their health and safety identified by the assessment; (b) the preventive and protective measures; (c) the procedures referred\n\n—(1) Every employer shall— (a) establish and where necessary give effect to appropriate procedures to be followed in the event of serious and imminent danger to persons at work in his undertaking; (b) nominate a sufficient number of competent persons to implement those procedures in so far as they\n\nwith the measures the other employers concerned are taking to comply with the requirements and prohibitions imposed upon them by that legislation; and (c) take all reasonable steps to inform the other employers concerned of the risks to their employees’ health and safety arising out of or in connection with the conduct by him of his undertaking."
+    },
+    {
+      "id": "wahr",
+      "title": "Work at Height Regulations 2005",
+      "url": "https://www.legislation.gov.uk/uksi/2005/735",
+      "licence": "Open Government Licence v3.0",
+      "text": "—(1) Every employer shall ensure that work at height is— (a) properly planned; (b) appropriately supervised; and (c) carried out in a manner which is so far as is reasonably practicable safe, and that its planning includes the selection of work equipment in accordance with regulation 7."
+    },
+    {
+      "id": "coshh",
+      "title": "Control of Substances Hazardous to Health Regulations 2002",
+      "url": "https://www.legislation.gov.uk/uksi/2002/2677",
+      "licence": "Open Government Licence v3.0",
+      "text": "—(1) An employer shall not carry out work which is liable to expose any employees to any substance hazardous to health unless he has— (a) made a suitable and sufficient assessment of the risk created by that work to the health of those employees and of the steps that need to be taken to meet the requirements of these Regulations; and (b) implemented the steps referred to in sub-paragraph (a)."
+    },
+    {
+      "id": "car",
+      "title": "Control of Asbestos Regulations 2012",
+      "url": "https://www.legislation.gov.uk/uksi/2012/632",
+      "licence": "Open Government Licence v3.0",
+      "text": "An employer must not undertake work in demolition, maintenance or any other work which exposes or is liable to expose employees of that employer to asbestos in respect of any premises unless either— (a) that employer has carried out a suitable and sufficient assessment as to whether asbestos, what type of asbestos, contained in what material and in what condition is present or is liable to be present in those premises; or (b) if there is doubt as to whether asbestos is present in those premises, that employer— (i) assumes that asbestos is present, and that it is not chrysotile alone, and (ii) observes the applicable provisions of these Regulations."
+    },
+    {
+      "id": "elcia",
+      "title": "Employers' Liability (Compulsory Insurance) Act 1969",
+      "url": "https://www.legislation.gov.uk/ukpga/1969/57",
+      "licence": "Open Government Licence v3.0",
+      "text": "E+W+S (1) Except as otherwise provided by this Act, every employer carrying on any business in Great Britain shall insure, and maintain insurance, under one or more approved policies with an authorised insurer or insurers against liability for bodily injury or disease sustained by his employees, and arising out of and in the course of their employment"
+    },
+    {
+      "id": "riddor",
+      "title": "Reporting of Injuries, Diseases and Dangerous Occurrences Regulations 2013",
+      "url": "https://www.legislation.gov.uk/uksi/2013/1471",
+      "licence": "Open Government Licence v3.0",
+      "text": "from working in an enclosed space which— (i) leads to hypothermia or heat-induced illness; or (ii) requires resuscitation or admittance to hospital for more than 24 hours, the responsible person must follow the reporting procedure."
+    },
+    {
+      "id": "cdm",
+      "title": "Construction (Design and Management) Regulations 2015",
+      "url": "https://www.legislation.gov.uk/uksi/2015/51",
+      "licence": "Open Government Licence v3.0",
+      "text": "(2) A contractor must plan, manage and monitor construction work carried out either by the contractor or by workers under the contractor's control, to ensure that, so far as is reasonably practicable, it is carried out without risks to health and safety."
+    }
+  ],
+  "obligations": [
+    {
+      "id": "risk",
+      "group": "plan",
+      "ref": "W1",
+      "title": "Risks assessed",
+      "obligation": "The contractor has assessed the risks to its workers and others from this work.",
+      "ask": "Send your risk assessment for this job.",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 3(1)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/3",
+        "quote": "make a suitable and sufficient assessment of— (a) the risks to the health and safety of his employees"
+      },
+      "anchors": [
+        "risk assessment",
+        "risks assessed",
+        "hazards identified"
+      ],
+      "support": [],
+      "proves": [
+        "The risk assessment for the strip-out is attached.",
+        "Risks assessed include falls, dust and live services.",
+        "Hazards identified: falls, traffic and noise."
+      ]
+    },
+    {
+      "id": "review",
+      "group": "plan",
+      "ref": "W2",
+      "title": "Assessment kept current",
+      "obligation": "The assessment is reviewed when it may no longer be valid or the job changes.",
+      "ask": "When was the assessment last reviewed, and what triggers a review?",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 3(3)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/3",
+        "quote": "shall be reviewed by the employer or"
+      },
+      "anchors": [
+        "review date",
+        "reviewed and updated",
+        "reassessed"
+      ],
+      "support": [],
+      "proves": [
+        "The review date is 12 March.",
+        "Each assessment is reviewed and updated when the job changes.",
+        "The site is reassessed after any incident."
+      ]
+    },
+    {
+      "id": "method",
+      "group": "plan",
+      "ref": "W3",
+      "title": "Work planned and managed",
+      "obligation": "The contractor plans, manages and monitors the construction work it controls.",
+      "ask": "How will you plan, supervise and monitor the work?",
+      "cite": {
+        "source": "cdm",
+        "label": "CDM 2015, regulation 15(2)",
+        "url": "https://www.legislation.gov.uk/uksi/2015/51/regulation/15",
+        "quote": "plan, manage and monitor construction work carried out either by the contractor or by workers under the contractor"
+      },
+      "anchors": [
+        "method statement",
+        "site supervisor",
+        "supervised by"
+      ],
+      "support": [],
+      "proves": [
+        "The method statement sets out each stage.",
+        "Our site supervisor is on site every day.",
+        "All work is supervised by a named foreman."
+      ],
+      "scope": "CDM applies to construction projects; ask it of any trade working on one."
+    },
+    {
+      "id": "height",
+      "group": "plan",
+      "ref": "W4",
+      "title": "Work at height planned",
+      "obligation": "Work at height is planned and supervised, with rescue planned too.",
+      "ask": "How is work at height planned, supervised and rescued from?",
+      "cite": {
+        "source": "wahr",
+        "label": "Work at Height Regulations 2005, regulation 4(1)",
+        "url": "https://www.legislation.gov.uk/uksi/2005/735/regulation/4",
+        "quote": "work at height is— (a) properly planned; (b) appropriately supervised"
+      },
+      "anchors": [
+        "work at height",
+        "rescue plan",
+        "edge protection"
+      ],
+      "support": [],
+      "proves": [
+        "Our work at height plan covers the roof and the hoist.",
+        "A rescue plan is in place for every lift.",
+        "Edge protection is fitted before anyone goes up."
+      ]
+    },
+    {
+      "id": "coshh",
+      "group": "plan",
+      "ref": "W5",
+      "title": "Hazardous substances assessed",
+      "obligation": "Before work that exposes people to hazardous substances, the risk to their health is assessed.",
+      "ask": "Send your COSHH assessments for the materials you will use.",
+      "cite": {
+        "source": "coshh",
+        "label": "COSHH 2002, regulation 6(1)",
+        "url": "https://www.legislation.gov.uk/uksi/2002/2677/regulation/6",
+        "quote": "made a suitable and sufficient assessment of the risk created by that work to the health of those employees"
+      },
+      "anchors": [
+        "COSHH",
+        "safety data sheet"
+      ],
+      "support": [],
+      "proves": [
+        "COSHH sheets for adhesives and solvents are in Appendix B.",
+        "Each material comes with its safety data sheet."
+      ]
+    },
+    {
+      "id": "asbestos",
+      "group": "plan",
+      "ref": "W6",
+      "title": "Asbestos checked first",
+      "obligation": "Before refurbishment or maintenance, it is established whether asbestos is present.",
+      "ask": "What asbestos survey have you relied on for this building?",
+      "cite": {
+        "source": "car",
+        "label": "Control of Asbestos Regulations 2012, regulation 5",
+        "url": "https://www.legislation.gov.uk/uksi/2012/632/regulation/5",
+        "quote": "assessment as to whether asbestos, what type of asbestos, contained in what material and in what condition is present"
+      },
+      "anchors": [
+        "asbestos survey",
+        "asbestos register"
+      ],
+      "support": [],
+      "proves": [
+        "The asbestos survey dated June covers the ceiling voids.",
+        "We have read the asbestos register for the building."
+      ]
+    },
+    {
+      "id": "competent",
+      "group": "people",
+      "ref": "P1",
+      "title": "Competent help appointed",
+      "obligation": "One or more competent people help the contractor meet its duties.",
+      "ask": "Who advises you on health and safety, and what are their qualifications?",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 7(1)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/7",
+        "quote": "appoint one or more competent persons to assist him"
+      },
+      "anchors": [
+        "competent person",
+        "health and safety adviser",
+        "safety consultant"
+      ],
+      "support": [],
+      "proves": [
+        "Our competent person is J. Ward, who holds the NEBOSH certificate.",
+        "A retained health and safety adviser visits monthly.",
+        "An external safety consultant audits the firm."
+      ]
+    },
+    {
+      "id": "training",
+      "group": "people",
+      "ref": "P2",
+      "title": "Workers trained",
+      "obligation": "Workers have health and safety training, on joining and when risks change.",
+      "ask": "Send training records for everyone who will be on site.",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 13(2)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/13",
+        "quote": "ensure that his employees are provided with adequate health and safety training"
+      },
+      "anchors": [
+        "training records",
+        "training matrix",
+        "CSCS"
+      ],
+      "support": [],
+      "proves": [
+        "Training records are enclosed for all eight operatives.",
+        "The training matrix shows each card and its expiry.",
+        "Every operative holds a current CSCS card."
+      ]
+    },
+    {
+      "id": "information",
+      "group": "people",
+      "ref": "P3",
+      "title": "Workers told the risks",
+      "obligation": "Workers are given clear information on the risks and what to do about them.",
+      "ask": "How are your workers briefed before they start?",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 10(1)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/10",
+        "quote": "provide his employees with comprehensible and relevant information on"
+      },
+      "anchors": [
+        "site induction",
+        "toolbox talk",
+        "briefed on the risks"
+      ],
+      "support": [],
+      "proves": [
+        "Every worker attends the site induction.",
+        "A toolbox talk is held each Monday.",
+        "The crew is briefed on the risks before each shift."
+      ]
+    },
+    {
+      "id": "emergency",
+      "group": "onsite",
+      "ref": "S1",
+      "title": "Emergency procedures",
+      "obligation": "There are procedures for serious and imminent danger, with people named to run them.",
+      "ask": "What are your emergency and evacuation arrangements?",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 8(1)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/8",
+        "quote": "establish and where necessary give effect to appropriate procedures to be followed in the event of serious and imminent danger"
+      },
+      "anchors": [
+        "emergency procedure",
+        "evacuation",
+        "first aider"
+      ],
+      "support": [],
+      "proves": [
+        "The emergency procedure is posted in the welfare cabin.",
+        "Evacuation routes are walked on day one.",
+        "A named first aider is on every shift."
+      ]
+    },
+    {
+      "id": "cooperate",
+      "group": "onsite",
+      "ref": "S2",
+      "title": "Others told and coordinated",
+      "obligation": "Where sites are shared, the contractor coordinates and tells the others about its risks.",
+      "ask": "How will you coordinate with others on site?",
+      "cite": {
+        "source": "mhswr",
+        "label": "MHSWR 1999, regulation 11(1)(c)",
+        "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/11",
+        "quote": "take all reasonable steps to inform the other employers concerned of the risks"
+      },
+      "anchors": [
+        "coordinate with",
+        "other trades",
+        "daily coordination"
+      ],
+      "support": [],
+      "proves": [
+        "We coordinate with the principal contractor each week.",
+        "Other trades are told when hot work is planned.",
+        "A daily coordination meeting is held at eight."
+      ]
+    },
+    {
+      "id": "insurance",
+      "group": "onsite",
+      "ref": "S3",
+      "title": "Employers' liability insurance",
+      "obligation": "The contractor holds employers' liability insurance with an authorised insurer.",
+      "ask": "Send your current employers' liability certificate.",
+      "cite": {
+        "source": "elcia",
+        "label": "Employers' Liability (Compulsory Insurance) Act 1969, section 1(1)",
+        "url": "https://www.legislation.gov.uk/ukpga/1969/57/section/1",
+        "quote": "shall insure, and maintain insurance, under one or more approved policies with an authorised insurer"
+      },
+      "anchors": [
+        "employers' liability",
+        "liability insurance certificate"
+      ],
+      "support": [],
+      "proves": [
+        "Employers' liability cover of ten million is held.",
+        "The liability insurance certificate is enclosed."
+      ]
+    },
+    {
+      "id": "riddor",
+      "group": "onsite",
+      "ref": "S4",
+      "title": "Injuries reported",
+      "obligation": "Reportable injuries are recorded and reported.",
+      "ask": "How are injuries and near misses recorded and reported?",
+      "cite": {
+        "source": "riddor",
+        "label": "RIDDOR 2013, regulation 4",
+        "url": "https://www.legislation.gov.uk/uksi/2013/1471/regulation/4",
+        "quote": "the responsible person must follow the reporting procedure"
+      },
+      "anchors": [
+        "RIDDOR",
+        "accident book",
+        "incidents are reported"
+      ],
+      "support": [],
+      "proves": [
+        "Any RIDDOR report is made within the time limits.",
+        "The accident book is checked weekly.",
+        "All incidents are reported to the director."
+      ]
+    }
+  ],
+  "proof": {
+    "bids": [
+      {
+        "id": "ridgeway",
+        "supplier": [
+          "Ridgeway Roofing"
+        ],
+        "records": [
+          {
+            "name": "ridgeway-file.txt",
+            "text": "Ridgeway Roofing - health and safety file\n\nRidgeway Roofing will re-cover the north roof.\nRisk assessment RR-14 covers the strip and re-cover; its review date is 4 February.\nThe method statement sets out each stage, and our site supervisor is on site every day.\nOur work at height plan covers the roof, with a rescue plan for every lift.\nCOSHH sheets for the adhesives are attached.\nWe have read the asbestos register for the building.\nOur competent person is named in the appendix.\nTraining records are enclosed and every operative holds a current CSCS card.\nEvery worker attends the site induction.\nThe emergency procedure is posted in the welfare cabin.\nWe coordinate with the principal contractor each week.\nEmployers' liability cover of ten million is held.\nThe accident book is checked weekly."
+          }
+        ],
+        "expect": {
+          "risk": "evidenced",
+          "review": "evidenced",
+          "method": "evidenced",
+          "height": "evidenced",
+          "coshh": "evidenced",
+          "asbestos": "evidenced",
+          "competent": "evidenced",
+          "training": "evidenced",
+          "information": "evidenced",
+          "emergency": "evidenced",
+          "cooperate": "evidenced",
+          "insurance": "evidenced",
+          "riddor": "evidenced"
+        }
+      },
+      {
+        "id": "northfield",
+        "supplier": [
+          "Northfield Interiors"
+        ],
+        "records": [
+          {
+            "name": "northfield-file.txt",
+            "text": "Northfield Interiors - pre-start file\n\nNorthfield Interiors will fit partitions on the second floor.\nA risk assessment is attached.\nWe have not had an asbestos survey.\nOur site supervisor changes day to day.\nWe do not keep training records for agency staff.\nNorthfield Interiors holds employers' liability insurance.\nCan you confirm the induction times?"
+          }
+        ],
+        "expect": {
+          "risk": "evidenced",
+          "review": "refused",
+          "method": "evidenced",
+          "height": "refused",
+          "coshh": "refused",
+          "asbestos": "to-a-person",
+          "competent": "refused",
+          "training": "to-a-person",
+          "information": "refused",
+          "emergency": "refused",
+          "cooperate": "refused",
+          "insurance": "evidenced",
+          "riddor": "refused"
+        }
+      }
+    ],
+    "paraphrases": [
+      {
+        "obligation": "risk",
+        "line": "We walked the job and wrote down what could hurt someone."
+      },
+      {
+        "obligation": "review",
+        "line": "We look at the paperwork again whenever things change."
+      },
+      {
+        "obligation": "method",
+        "line": "Each stage is written up and a foreman watches it."
+      },
+      {
+        "obligation": "height",
+        "line": "Nobody goes on the roof without a plan to get them down."
+      },
+      {
+        "obligation": "asbestos",
+        "line": "The building was checked for dangerous fibres last year."
+      },
+      {
+        "obligation": "training",
+        "line": "Everyone has been on the courses they need."
+      },
+      {
+        "obligation": "information",
+        "line": "The gang is told what to watch for each morning."
+      },
+      {
+        "obligation": "emergency",
+        "line": "If something goes wrong everyone knows where to muster."
+      },
+      {
+        "obligation": "insurance",
+        "line": "We are covered if one of our people is hurt."
+      },
+      {
+        "obligation": "riddor",
+        "line": "Every knock and cut gets written down."
+      }
+    ]
+  },
+  "roles": [
+    {
+      "role": "Site manager",
+      "gets": "Every contractor file read against the same thirteen duties before anyone starts."
+    },
+    {
+      "role": "Contracts director",
+      "gets": "A signed record of what was checked, with the words relied on, for each contractor."
+    },
+    {
+      "role": "Health and safety adviser",
+      "gets": "The gaps and doubtful lines gathered into questions to send back."
+    }
+  ],
+  "limits": [
+    "It matches evidence words: a contractor that says it another way is missed and shows as refused.",
+    "It shows what a file says and where. Whether it is done on site is for your inspections.",
+    "It reads PDF, Word, text, email, HTML and CSV. A scanned page is flagged as unread: ask for a copy with a text layer.",
+    "It asks thirteen duties from seven UK laws read on 23 December 2026. Your site may add its own."
+  ],
+  "start": [
+    "Name each contractor and load their file.",
+    "Check: every duty is evidenced, refused or sent to a person.",
+    "Read the quoted lines and sign each answer.",
+    "Export the questions to send back and the signed record."
+  ]
+}

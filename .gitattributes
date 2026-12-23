@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# the vendored files are kept byte for byte as their own repositories hold them
+vendor/** -text

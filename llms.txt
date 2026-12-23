@@ -1,14 +1,21 @@
-# The Unified System — a sovereign capability foundry
+# Sovereign Foundry
 
-> A sovereign, proof-carrying operating estate that renders enterprise reality on local silicon, recycles its own compute through geometric memory, and turns any individual with a Kard into an autonomous, self-powering node in a decentralized mesh. Composed, not merged — open under MIT.
+> Write or load the rules of a field. The Foundry assembles proven cubes, attacks the result with planted bugs, and hands you a one-file product, or names what is missing.
 
-Three minds resolve into one pipeline: a structural lattice (Thomas Frumkin / Konomi — low-discrepancy golden-ratio memory placement), a thermodynamic law (Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC — inference governed by entropy, render on observation, GEP/NEXUS), and a thermodynamic pump (Simon Gant / FallForge — the Fold-Cycle recycles held compute: 95% prefill, 67% embedding). A node opens a FallKard, then seven stages: Prove, Own, Shape, Carry, Remember, Run cheap, Connect. Contribution is recorded on a signed, hash-chained, conserved ledger — closed internal accounting, no money out. Every stage has a live door.
+- Page: https://sjgant80-hub.github.io/sovereign-foundry/
+- Source: https://github.com/sjgant80-hub/sovereign-foundry
+- The Unified System: https://sjgant80-hub.github.io/sovereign-foundry/system/
+- Runs in the browser; uploads nothing. Same spec and cubes, same bytes, with a hash-chained receipt.
 
-## Live doors
-- fall-os — https://sjgant80-hub.github.io/fall-os/
-- fall-federate / join (federate over WebRTC) — https://sjgant80-hub.github.io/fall-federate/join/
-- kar-foldcycle (the compute pump) — https://sjgant80-hub.github.io/kar-foldcycle/
-- fallforgemint (mint a model) — https://sjgant80-hub.github.io/fallforgemint/
+## Questions
+
+- What do I need to write a spec? The words of your rules, the words real records use to show them, and a few sample files with the answers each must get.
+- What if my spec cannot make a product that passes? No product is written. The Foundry names the gate, the obligation and the fix, and opens that field.
+- Is anything uploaded? No. The build, the gates and the product run in your browser.
+- Can I check a product somebody gave me? Yes. Load it under Check a product: it is rebuilt from its spec and compared byte for byte.
+- Can I build without this page? Yes. The command line builder in the repository gives the same bytes from the same spec.
 
 ## Credits
-Gary W. Floyd (Lumiea Systems Research Division — ThunderStruck Service LLC); the Konomi architecture, created by Thomas Frumkin; FallForge by Simon Gant. MIT.
+
+Powered by the Konomi architecture, created by Thomas Frumkin.
+DSI (Distributed Synthetic Intelligence) and GEP by Gary W. Floyd, Lumiea Systems Research Division — ThunderStruck Service LLC.

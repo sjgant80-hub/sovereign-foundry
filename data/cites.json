@@ -1,0 +1,394 @@
+{
+ "format": "cites/1",
+ "at": "2026-12-23",
+ "note": "Each quoted line of the shipped specs, checked against its source as read on that date: found only when every quoted phrase is in the text.",
+ "items": {
+  "procurement/system": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "its intended purpose, the name of the provider and the version of the system reflecting its relation to previous versions"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/training_data": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "a sufficiently detailed summary about the content used for training of the general-purpose AI model"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/copyright": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "put in place a policy to comply with Union law on copyright and related rights"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/documentation": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "draw up and keep up-to-date the technical documentation of the model, including its training and testing process and the results of its evaluation"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/ai_in_bid": {
+   "url": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+   "read": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+   "found": true,
+   "quotes": [
+    "Have you used AI or machine learning tools, including large language models, to assist in any part of your tender submission?"
+   ],
+   "sha256": "caf127577546e1d3e1be8a77a75480139ac5af27aa5159507939480100603964"
+  },
+  "procurement/no_training": {
+   "url": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+   "read": "https://www.gov.uk/government/publications/ppn-017-improving-transparency-of-ai-use-in-procurement/ppn-017-improving-transparency-of-ai-use-in-procurement-html",
+   "found": true,
+   "quotes": [
+    "ensure suppliers do not use confidential contracting authority information, or information not already in the public domain as training data for AI systems"
+   ],
+   "sha256": "caf127577546e1d3e1be8a77a75480139ac5af27aa5159507939480100603964"
+  },
+  "procurement/subprocessors": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "found": true,
+   "quotes": [
+    "The processor shall not engage another processor without prior specific or general written authorisation of the controller."
+   ],
+   "sha256": "45f5c7232fae977f76210c2622a7793da5d55fd66dc49a23796f4140def68a77"
+  },
+  "procurement/location": {
+   "url": "https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles/principle-2-asset-protection-and-resilience",
+   "read": "https://www.ncsc.gov.uk/collection/cloud/the-cloud-security-principles/principle-2-asset-protection-and-resilience",
+   "found": true,
+   "quotes": [
+    "in which countries your data will be stored, processed and managed"
+   ],
+   "sha256": "8d8863bf1c45cc772dfbb964fc68570b04453adc3f5d9b1115b5577578d1e02e"
+  },
+  "procurement/transfers": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/44A",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/44A",
+   "found": true,
+   "quotes": [
+    "A controller or processor may transfer personal data to a third country or an international organisation only if"
+   ],
+   "sha256": "72a44d708192984c65777395ecd5f6da55ee3bc4112665628558d5d5184f0525"
+  },
+  "procurement/own_hosting": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Ensure you have the appropriate ongoing support and hosting arrangements in place."
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/exit": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2023/2854/oj",
+   "read": "https://publications.europa.eu/resource/celex/32023R2854",
+   "found": true,
+   "quotes": [
+    "to enable customers to switch to a data processing service, covering the same service type, which is provided by a different provider of data processing services, or to on-premises ICT infrastructure"
+   ],
+   "sha256": "1085b7fa3011970b65b1e4d56205202dceb37f72cd22336aa0c78af35ceaea66"
+  },
+  "procurement/open_standards": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Consider strategies to avoid vendor lock-in"
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/cyber": {
+   "url": "https://www.gov.uk/government/publications/ppn-014-cyber-essentials-scheme/ppn-014-cyber-essentials-scheme-html",
+   "read": "https://www.gov.uk/government/publications/ppn-014-cyber-essentials-scheme/ppn-014-cyber-essentials-scheme-html",
+   "found": true,
+   "quotes": [
+    "Where a supplier does not hold Cyber Essentials or Cyber Essentials Plus they must be able to demonstrate equivalent controls are in place through other means."
+   ],
+   "sha256": "080eba5c432a1e56c44f74d052cab09a7de4e60fa150941a80d5a4d6dbf3643e"
+  },
+  "procurement/encryption": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/32",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/32",
+   "found": true,
+   "quotes": [
+    "the pseudonymisation and encryption of personal data"
+   ],
+   "sha256": "2d4b5b62a1e604cbac601818d92519fdf6e24d11996af40269b5d1e10bb77597"
+  },
+  "procurement/instructions": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "found": true,
+   "quotes": [
+    "processes the personal data only on documented instructions from the controller"
+   ],
+   "sha256": "45f5c7232fae977f76210c2622a7793da5d55fd66dc49a23796f4140def68a77"
+  },
+  "procurement/delete_return": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "found": true,
+   "quotes": [
+    "at the choice of the controller, deletes or returns all the personal data to the controller after the end of the provision of services relating to processing"
+   ],
+   "sha256": "45f5c7232fae977f76210c2622a7793da5d55fd66dc49a23796f4140def68a77"
+  },
+  "procurement/audit": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "found": true,
+   "quotes": [
+    "allow for and contribute to audits, including inspections, conducted by the controller or another auditor mandated by the controller"
+   ],
+   "sha256": "45f5c7232fae977f76210c2622a7793da5d55fd66dc49a23796f4140def68a77"
+  },
+  "procurement/dpia": {
+   "url": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "read": "https://www.legislation.gov.uk/eur/2016/679/article/28",
+   "found": true,
+   "quotes": [
+    "assists the controller in ensuring compliance with the obligations pursuant to Articles 32 to 36"
+   ],
+   "sha256": "45f5c7232fae977f76210c2622a7793da5d55fd66dc49a23796f4140def68a77"
+  },
+  "procurement/accuracy": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "the level of accuracy, including its metrics, robustness and cybersecurity referred to in Article 15 against which the high-risk AI system has been tested and validated"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/measurable": {
+   "url": "https://www.legislation.gov.uk/ukpga/2023/54/section/23",
+   "read": "https://www.legislation.gov.uk/ukpga/2023/54/section/23",
+   "found": true,
+   "quotes": [
+    "are sufficiently clear, measurable and specific"
+   ],
+   "sha256": "f11b641731590943a759e198e320ab4915cd13cc624eb3915d4fa0b82df9ee7d"
+  },
+  "procurement/acceptance": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Testing the model under a range of conditions"
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/reproducible": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Designing for reproducibility"
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/bias": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "examination in view of possible biases that are likely to affect the health and safety of persons, have a negative impact on fundamental rights or lead to discrimination"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/explain": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Encourage explainability and interpretability of algorithms and make this one of your design criteria."
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/oversight": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "they can be effectively overseen by natural persons during the period in which they are in use"
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/logs": {
+   "url": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj",
+   "read": "https://publications.europa.eu/resource/celex/32024R1689",
+   "found": true,
+   "quotes": [
+    "High-risk AI systems shall technically allow for the automatic recording of events (logs) over the lifetime of the system."
+   ],
+   "sha256": "8f0b656302f9864cc87e040c371f209a9d65ae1a6cecc25ca5eb737e872d721a"
+  },
+  "procurement/monitoring": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Consider during AI procurement that lifespan testing, not a one-time decision, is required."
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/independent": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "the requirement for independent audits of the algorithms"
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/transfer_knowledge": {
+   "url": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "read": "https://www.gov.uk/government/publications/guidelines-for-ai-procurement/guidelines-for-ai-procurement",
+   "found": true,
+   "quotes": [
+    "Ensure that knowledge transfer and training is part of your requirement."
+   ],
+   "sha256": "0d7d35a72538b94726d6d84c7bfbc66ce0aa658316ffc649d7918b3c96cdbb09"
+  },
+  "procurement/equality": {
+   "url": "https://www.legislation.gov.uk/ukpga/2010/15/section/149",
+   "read": "https://www.legislation.gov.uk/ukpga/2010/15/section/149",
+   "found": true,
+   "quotes": [
+    "must, in the exercise of its functions, have due regard to the need to"
+   ],
+   "sha256": "bc110e8d3facc5aadcc3748864b8ce00ec5d60ec24b2028e9a5b7824251bd973"
+  },
+  "site-risk/risk": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/3",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/3",
+   "found": true,
+   "quotes": [
+    "make a suitable and sufficient assessment of— (a) the risks to the health and safety of his employees"
+   ],
+   "sha256": "3ce02a89a3ed427a3ddfd0b169fba84b344b0db62385c766c1415157093e2014"
+  },
+  "site-risk/review": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/3",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/3",
+   "found": true,
+   "quotes": [
+    "shall be reviewed by the employer or"
+   ],
+   "sha256": "3ce02a89a3ed427a3ddfd0b169fba84b344b0db62385c766c1415157093e2014"
+  },
+  "site-risk/method": {
+   "url": "https://www.legislation.gov.uk/uksi/2015/51/regulation/15",
+   "read": "https://www.legislation.gov.uk/uksi/2015/51/regulation/15",
+   "found": true,
+   "quotes": [
+    "plan, manage and monitor construction work carried out either by the contractor or by workers under the contractor"
+   ],
+   "sha256": "2f0d912b71bb15b39963cce8d8ca115072f2282fe5daaf7241748045ca1e8afa"
+  },
+  "site-risk/height": {
+   "url": "https://www.legislation.gov.uk/uksi/2005/735/regulation/4",
+   "read": "https://www.legislation.gov.uk/uksi/2005/735/regulation/4",
+   "found": true,
+   "quotes": [
+    "work at height is— (a) properly planned; (b) appropriately supervised"
+   ],
+   "sha256": "ee9168981b9feaba962d6746c7ed7304c84e898b2bebb7265075afd4be0b2954"
+  },
+  "site-risk/coshh": {
+   "url": "https://www.legislation.gov.uk/uksi/2002/2677/regulation/6",
+   "read": "https://www.legislation.gov.uk/uksi/2002/2677/regulation/6",
+   "found": true,
+   "quotes": [
+    "made a suitable and sufficient assessment of the risk created by that work to the health of those employees"
+   ],
+   "sha256": "dcdeb8d9124e5029ee3e11f3cce1f68f6df3d542eed6493e0674a0bdde09c6e1"
+  },
+  "site-risk/asbestos": {
+   "url": "https://www.legislation.gov.uk/uksi/2012/632/regulation/5",
+   "read": "https://www.legislation.gov.uk/uksi/2012/632/regulation/5",
+   "found": true,
+   "quotes": [
+    "assessment as to whether asbestos, what type of asbestos, contained in what material and in what condition is present"
+   ],
+   "sha256": "29bb159b351d015d4fdaadf915a498edb451d4897cbb632da4df19acce79da1d"
+  },
+  "site-risk/competent": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/7",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/7",
+   "found": true,
+   "quotes": [
+    "appoint one or more competent persons to assist him"
+   ],
+   "sha256": "9d82c534139b598d67221402a9c665dc42475882af1eff0791527267e161c5b5"
+  },
+  "site-risk/training": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/13",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/13",
+   "found": true,
+   "quotes": [
+    "ensure that his employees are provided with adequate health and safety training"
+   ],
+   "sha256": "e7820bb2ecb3b4e90f2b1f7b09da2f7cb696c07f49e13704236e67e10432c635"
+  },
+  "site-risk/information": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/10",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/10",
+   "found": true,
+   "quotes": [
+    "provide his employees with comprehensible and relevant information on"
+   ],
+   "sha256": "9b0765c80b0ee2d5d98a815a14b5c55c7a8c43d2d0ae33e734f62309fef75878"
+  },
+  "site-risk/emergency": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/8",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/8",
+   "found": true,
+   "quotes": [
+    "establish and where necessary give effect to appropriate procedures to be followed in the event of serious and imminent danger"
+   ],
+   "sha256": "085671f5d88e632ff4eb02059c06bfe2a8026b4f12aae8a39fd9f04e7d5a4e21"
+  },
+  "site-risk/cooperate": {
+   "url": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/11",
+   "read": "https://www.legislation.gov.uk/uksi/1999/3242/regulation/11",
+   "found": true,
+   "quotes": [
+    "take all reasonable steps to inform the other employers concerned of the risks"
+   ],
+   "sha256": "83f7508753c73bcb771d1814e48c6636e669b0bf7ba9a869846d01c7e5b45dc5"
+  },
+  "site-risk/insurance": {
+   "url": "https://www.legislation.gov.uk/ukpga/1969/57/section/1",
+   "read": "https://www.legislation.gov.uk/ukpga/1969/57/section/1",
+   "found": true,
+   "quotes": [
+    "shall insure, and maintain insurance, under one or more approved policies with an authorised insurer"
+   ],
+   "sha256": "2ae467fac49bef76c0d5061d70b6ca10aae780bc9c28dbcf79bd6aba557e5dac"
+  },
+  "site-risk/riddor": {
+   "url": "https://www.legislation.gov.uk/uksi/2013/1471/regulation/4",
+   "read": "https://www.legislation.gov.uk/uksi/2013/1471/regulation/4",
+   "found": true,
+   "quotes": [
+    "the responsible person must follow the reporting procedure"
+   ],
+   "sha256": "033bda14b412e61f3203ac75f31a9f1a3218e133238b67457b7e53dc0ce87066"
+  }
+ }
+}

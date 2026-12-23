@@ -1,0 +1,17 @@
+{
+  "name": "Sovereign Foundry",
+  "short_name": "Foundry",
+  "description": "Write or load the rules of a field. The Foundry assembles proven cubes, attacks the result with planted bugs, and hands you a one-file product, or names what is missing.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#02070c",
+  "theme_color": "#02070c",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

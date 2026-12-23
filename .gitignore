@@ -1,0 +1,5 @@
+.scratch/
+*.witnessbak
+*.witnessbak.tmp
+*-BRIEF.md
+*.log

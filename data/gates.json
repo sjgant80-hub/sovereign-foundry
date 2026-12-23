@@ -1,0 +1,123 @@
+{
+ "witness": "sjgant80-hub/witness at 6b874a1",
+ "total": 383,
+ "killed": 383,
+ "clean": true,
+ "files": {
+  "src/spec.mjs": {
+   "total": 101,
+   "killed": 101,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/quotes.mjs": {
+   "total": 4,
+   "killed": 4,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/zip.mjs": {
+   "total": 14,
+   "killed": 14,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/receipt.mjs": {
+   "total": 13,
+   "killed": 13,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/loader.mjs": {
+   "total": 19,
+   "killed": 19,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/docs.mjs": {
+   "total": 15,
+   "killed": 15,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/strict.mjs": {
+   "total": 47,
+   "killed": 47,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/checks.mjs": {
+   "total": 15,
+   "killed": 15,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/mutate.mjs": {
+   "total": 23,
+   "killed": 23,
+   "ignored": 0,
+   "clean": true
+  },
+  "src/assemble.mjs": {
+   "total": 11,
+   "killed": 11,
+   "ignored": 0,
+   "clean": true
+  },
+  "product/flow.mjs": {
+   "total": 28,
+   "killed": 28,
+   "ignored": 0,
+   "clean": true
+  },
+  "product/report.mjs": {
+   "total": 17,
+   "killed": 17,
+   "ignored": 0,
+   "clean": true
+  },
+  "product/rerun.mjs": {
+   "total": 10,
+   "killed": 10,
+   "ignored": 0,
+   "clean": true
+  },
+  "product/page.mjs": {
+   "total": 16,
+   "killed": 16,
+   "ignored": 0,
+   "clean": true
+  },
+  "foundry/check.mjs": {
+   "total": 13,
+   "killed": 13,
+   "ignored": 0,
+   "clean": true
+  },
+  "foundry/helpers.mjs": {
+   "total": 10,
+   "killed": 10,
+   "ignored": 0,
+   "clean": true
+  },
+  "foundry/page.mjs": {
+   "total": 12,
+   "killed": 12,
+   "ignored": 0,
+   "clean": true
+  },
+  "scripts/foundry.mjs": {
+   "total": 15,
+   "killed": 15,
+   "ignored": 0,
+   "clean": true
+  }
+ },
+ "notGated": {
+  "src/prove.mjs": "the proof battery is the test each product is gated by; its strength is what the code gate measures, planting every bug it can in the decision code and requiring the battery to notice each one",
+  "src/engine.mjs": "no operator to flip",
+  "foundry/boot.mjs, build.mjs, dom.mjs, editor.mjs; product/boot.mjs, console.mjs, proof.mjs": "screen code, held by the real-browser walk (scripts/walk.mjs); its decisions live in the gated helpers, flow and rerun files",
+  "scripts other than foundry.mjs": "the build and check tools",
+  "vendor/**": "the files of public repositories byte for byte, pinned by SHA-256; each repository gates its own logic"
+ }
+}
