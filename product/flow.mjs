@@ -5,6 +5,9 @@
 //   exportFiles(input)       → { path: text | bytes } of the export ZIP
 //   sortHeld(held)           → { packs, receipts, records } from whatever files were loaded to verify
 //   checkExport(engine, set, held) → [{ name, ok, checks, readBack } | { name, problem }], or [] with nothing to check
+//   loadedPages(bids, from)  → [{ where, text }]: the pages of one company's files, as the record names and checks them
+//   provedLines({ bids, decisions, product, from }) → the lines one company's answers rest on, for the record
+//       bids: [{ n, name, docs, results }]   decisions: Map of `${n}:${obligation}` → { action }
 import { canonical } from '../vendor/kernels/defensible/src/protocol.mjs';
 
 const td = new TextDecoder();
@@ -84,4 +87,20 @@ export function checkExport(engine, set, held) {
   });
 }
 
-export default { freeName, folderName, folders, exportFiles, sortHeld, checkExport };
+const whereOf = (file, page) => `${file}, page ${page}`;
+export const loadedPages = (bids, from) => bids.filter((b) => b.name === from).flatMap((b) => b.docs.flatMap((d) => d.pages.map((p) => ({ where: whereOf(d.name, p.n), text: p.lines.join('\n') }))));
+
+// only evidence is proved, and an answer a person overturned or referred on is not
+const TAKEN_BACK = new Set(['overturn', 'defer']);
+export function provedLines({ bids, decisions, product, from }) {
+  return bids.filter((b) => b.name === from).flatMap((b) => {
+    const pages = new Map(loadedPages([b], from).map((p) => [p.where, p.text]));
+    const stands = b.results.filter((r) => r.status === 'evidenced' && !TAKEN_BACK.has(decisions.get(`${b.n}:${r.id}`)?.action));
+    return stands.flatMap((r) => r.cites.map((c) => {
+      const where = whereOf(c.name, c.page);
+      return { product, about: `${b.name}: ${r.ref} ${r.title}`, says: 'is evidenced by the line', quote: c.text, source: pages.get(where), where };
+    }));
+  });
+}
+
+export default { freeName, folderName, folders, exportFiles, sortHeld, checkExport, loadedPages, provedLines };

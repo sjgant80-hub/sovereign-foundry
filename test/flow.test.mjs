@@ -1,7 +1,7 @@
 // the export and its check: a signed pack made as the console makes it, zipped, loaded back and verified, then tampered
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { freeName, folderName, folders, exportFiles, sortHeld, checkExport } from '../product/flow.mjs';
+import { freeName, folderName, folders, exportFiles, sortHeld, checkExport, loadedPages, provedLines } from '../product/flow.mjs';
 import { read } from '../src/prove.mjs';
 import { zip, unzip } from '../src/zip.mjs';
 import { setOf } from '../src/spec.mjs';
@@ -38,6 +38,29 @@ const cafe = { s: 'bramble-cafe', ...assess('Bramble Cafe', ['Bramble Cafe', 'A 
 const diner = { s: 'bridge-diner', ...assess('Bridge Diner', ['Bridge Diner', 'Each fridge temperature is taken twice a day.']) };
 const exported = () => exportFiles({ name: 'Kitchen Check', specSha: 'abc', summary: '<p>s</p>', questions: 'q', made: [cafe, diner] });
 const held = (files) => Object.entries(unzip(zip(files))).map(([name, bytes]) => ({ name, bytes }));
+
+test('the record is offered one company\'s evidence, without what a person took back', () => {
+  const checked = (n, name, lines) => {
+    const run = read(engine, E.briefFor(set, { name, identifiers: [name] }), set, [{ name: 'record.txt', bytes: te.encode(lines.join('\n')) }]);
+    return { n, name, docs: run.bundle.docs, results: run.results };
+  };
+  const bids = [
+    checked(1, 'Bramble Cafe', ['Bramble Cafe', 'A cleaning record is signed off daily.', 'We do not have a hygiene certificate.']),
+    checked(2, 'Bridge Diner', ['Bridge Diner', 'Each fridge temperature is taken twice a day.']),
+  ];
+  const offered = (from, decisions = []) => provedLines({ bids, decisions: new Map(decisions), product: 'Kitchen Check', from });
+  const text = 'Bramble Cafe\nA cleaning record is signed off daily.\nWe do not have a hygiene certificate.';
+  // the denied certificate is a line for a person, so it is not among them
+  assert.deepEqual(offered('Bramble Cafe'), [{ product: 'Kitchen Check', about: 'Bramble Cafe: C1 Cleaning record', says: 'is evidenced by the line', quote: 'A cleaning record is signed off daily.', source: text, where: 'record.txt, page 1' }]);
+  assert.deepEqual(offered('Bridge Diner').map((l) => l.about), ['Bridge Diner: C3 Fridge temperatures']);
+  assert.deepEqual(offered('Somebody Else'), []);
+  assert.deepEqual(offered(''), []);
+  assert.ok([...offered('Bramble Cafe'), ...offered('Bridge Diner')].every((l) => engine.K.prove(l).ok));
+  for (const [action, kept] of [['agree', 1], ['acknowledge', 1], ['overturn', 0], ['defer', 0]]) assert.equal(offered('Bramble Cafe', [['1:cleaning', { action }]]).length, kept, action);
+  assert.equal(offered('Bramble Cafe', [['2:cleaning', { action: 'overturn' }], ['1:hygiene', { action: 'overturn' }]]).length, 1);
+  assert.deepEqual(loadedPages(bids, 'Bramble Cafe'), [{ where: 'record.txt, page 1', text }]);
+  assert.deepEqual(loadedPages(bids, 'Somebody Else'), []);
+});
 
 test('the export holds the packs, receipts, files, summary, questions and a note', () => {
   const files = exported();

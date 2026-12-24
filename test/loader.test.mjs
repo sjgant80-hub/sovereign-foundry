@@ -1,6 +1,7 @@
 // the module loader: paths, order, cycles, and a changed module reloading everything that imports it
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { resolvePath, depsOf, order, rewrite, load, makeUrlFor } from '../src/loader.mjs';
 import { closure, root } from '../scripts/cubes.mjs';
 
@@ -14,6 +15,16 @@ test('paths resolve from the importing file, and never above the top', () => {
 test('imports of every shape are found once each', () => {
   const src = "import a from './a.mjs';\nimport './b.mjs';\nexport * from \"../c.mjs\";\nconst d = await import('./d.mjs');\nimport e from 'node:fs';\nimport a2 from './a.mjs';\nimport up from '../../../up.mjs';";
   assert.deepEqual(depsOf('src/m.mjs', src), ['src/a.mjs', 'src/b.mjs', 'c.mjs', 'src/d.mjs']);
+});
+
+test('the one part of Node a cube asks for is answered by its vendored file, and no other part is', async () => {
+  const src = "import { createHash } from 'node:crypto';\nimport fs from 'node:fs';\nimport './x.mjs';", shim = 'vendor/store/page/nodecrypto.mjs';
+  assert.deepEqual(depsOf('a/m.mjs', src), [shim, 'a/x.mjs']);
+  assert.equal(resolvePath('a/m.mjs', 'node:crypto'), shim);
+  assert.equal(rewrite('a/m.mjs', src, new Map([[shim, 'u:c'], ['a/x.mjs', 'u:x']])), "import { createHash } from 'u:c';\nimport fs from 'node:fs';\nimport 'u:x';");
+  // and it gives Node's own answer
+  const { modules } = await load(closure(root(), [shim]), [shim], {});
+  for (const t of ['', 'abc', 'é — 100% #1 ?', 'x'.repeat(5000)]) assert.equal(modules.get(shim).createHash('sha256').update(t).digest('hex'), createHash('sha256').update(t).digest('hex'));
 });
 
 test('dependencies come first; a circle and a missing file are named', () => {

@@ -3,7 +3,7 @@
 //   builder   opens the Foundry cold, writes a spec of their own from nothing through the form, builds it, downloads the
 //             product, runs that product on its own files, has the Foundry check it, then loads the shipped specs
 //   buyer     a public-sector buyer opens a minted product, loads the worked example, reads answers, signs, exports,
-//             verifies the export, re-runs the gate and opens every explainer
+//             verifies the export, keeps what was proved and looks it up again, re-runs the gate and opens every explainer
 // Every failure is listed; the walk exits 1 if there is one. Screenshots go to .scratch/walk/.
 //   node scripts/walk.mjs [builder|buyer|all] [--foundry <url or file>] [--product <url or file>]
 import { chrome, sleep } from './chrome.mjs';
@@ -196,8 +196,7 @@ async function builder() {
     await c.click('get-receipt');
     await c.click('get-zip');
     await c.click('save-spec');
-    await sleep(1500);
-    const got = readdirSync(c.downloads);
+    const got = await downloaded(c, 4);
     ok(['kitchen-hygiene-check.html', 'kitchen-hygiene-check-receipt.json', 'kitchen-hygiene-check-product.zip', 'kitchen-hygiene-check.spec.json'].every((f) => got.includes(f)), 'product, receipt, ZIP and spec download', got.join(', '));
     const product = join(c.downloads, 'kitchen-hygiene-check.html'), receipt = join(c.downloads, 'kitchen-hygiene-check-receipt.json'), saved = join(c.downloads, 'kitchen-hygiene-check.spec.json');
 
@@ -303,6 +302,91 @@ async function phone(url, name) {
   } finally { await m.close(); }
 }
 
+// the files a page has saved, once all n have finished arriving: a busy machine takes longer, a missing one still fails
+async function downloaded(c, n) {
+  for (let i = 0; i < 100; i++) {
+    const got = readdirSync(c.downloads);
+    if (got.length >= n && !got.some((f) => f.endsWith('.crdownload') || f.endsWith('.tmp'))) return got;
+    await sleep(200);
+  }
+  return readdirSync(c.downloads);
+}
+
+// the record, used as a buyer uses it: each supplier's lines kept apart, found again, and checked against the files
+const rec = (c) => ({
+  say: () => c.run('document.getElementById("rec-say").innerText.trim()'),
+  owner: () => c.run('document.getElementById("rec-owner").value'),
+  save: () => c.run('(() => { const b = document.getElementById("rec-save"); return (b.disabled ? "off: " : "") + b.textContent; })()'),
+  out: () => c.run('document.getElementById("rec-out").innerText.trim()'),
+  says: (re) => c.until(`${re}.test(document.getElementById("rec-say").innerText)`, 10),
+  shows: (re) => c.until(`${re}.test(document.getElementById("rec-out").innerText)`, 10),
+  // ask, and wait for the answer to this question: it says the words it looked for, so an earlier answer is never read as this one
+  ask: async (text) => { await c.type('rec-q', text); await c.click('rec-ask'); await c.until(`document.getElementById("rec-out").innerText.toLowerCase().includes(${q('“' + text.split(' ')[0].toLowerCase().slice(0, 40))})`, 10); return c.run('document.getElementById("rec-out").innerText.trim()'); },
+  offers: (re) => c.until(`${re}.test(document.getElementById("rec-save").textContent)`, 10),
+  pick: (v) => c.run(`(() => { const e = document.getElementById("rec-from"); e.value = ${q(v)}; e.dispatchEvent(new Event("change", { bubbles: true })); return e.value; })()`),
+});
+const linesOf = (c, col) => c.run(`(() => { const s = window.FOUNDRY_PRODUCT.app.state(), b = s.run.bids[${col}]; return { name: b.name, n: new Set(b.results.filter((r) => r.status === 'evidenced').flatMap((r) => r.cites.map((x) => r.id + x.page + x.from + x.text))).size, id: b.n, first: b.results.find((r) => r.status === 'evidenced').id }; })()`);
+
+async function keepsBoth(c) {
+  const r = rec(c), one = await linesOf(c, 0), two = await linesOf(c, 1);
+  await c.run('document.getElementById("record-box").scrollIntoView()');
+  ok(await c.run('!document.getElementById("rec-several").hidden && document.getElementById("rec-from").offsetHeight > 0'), 'with two suppliers the record asks whose lines they are');
+  ok((await r.owner()) === one.name && (await r.offers(`/^Save ${one.n} proved line/`)), 'it offers the first supplier\'s proved lines, and no more', `${await r.owner()}: ${await r.save()}`);
+  await c.click('rec-save');
+  ok(await r.says(`/^Saved ${one.n} new line/`), 'they are saved', await r.say());
+  await r.pick(two.name);
+  ok(await c.until(`document.getElementById("rec-owner").value === ${q(two.name)}`, 10) && (await r.offers(`/^Save ${two.n} proved line/`)), 'the second supplier has a record of its own', `${await r.owner()}: ${await r.save()}`);
+  await c.click('rec-save');
+  ok(await r.says(`/^Saved ${two.n} new line/`), 'and is saved to it', await r.say());
+  const other = await r.ask(one.name);
+  ok(/^Nothing proved on this record holds/.test(other), 'the first supplier\'s lines are not in the second\'s record', other.slice(0, 120));
+  await c.type('rec-owner', one.name);
+  ok(await r.shows(`/^${one.n} lines? on record for/`), 'typing the first supplier\'s name opens its record', (await r.out()).slice(0, 120));
+  ok((await c.run('document.getElementById("rec-from").value')) === one.name, 'and brings its own lines with it');
+  await c.click('rec-check');
+  ok(await r.says(`/^${one.n} lines? read back the same\\.$/`), 'every saved line reads back from the loaded files', await r.say());
+  await c.shot(join(SHOTS, 'buyer-record.png'));
+  // an answer the buyer overturns is no longer offered
+  await c.click(`[data-cell="${one.id}:${one.first}"]`);
+  await c.run('(() => { const e = document.getElementById("act"); e.value = "overturn"; e.dispatchEvent(new Event("change", { bubbles: true })); })()');
+  await c.click('record-decision');
+  ok(await c.until(`parseInt(document.getElementById("rec-save").textContent.replace(/\\D+/, ''), 10) < ${one.n}`, 10), 'an overturned answer is no longer offered', await r.save());
+  return { one, two };
+}
+
+async function keepsOwn(c, bid, saved) {
+  const r = rec(c), mine = await linesOf(c, 0);
+  ok((await r.owner()) === 'Contoso Analytics' && (await c.run('document.getElementById("rec-several").hidden')), 'with one supplier it asks nothing and names them', await r.owner());
+  await c.click('rec-save');
+  ok(await r.says(`/^Saved ${mine.n} new line/`), 'their proved lines are saved', await r.say());
+  const told = await r.ask('exit plan');
+  ok(/The exit plan is Schedule 7 and is tested once a year\./.test(told) && /contoso-annex\.docx, page 1/.test(told) && !/northwind/i.test(told), 'a question is answered with the line and its place', told.replace(/\n+/g, ' ').slice(0, 220));
+  const silent = await r.ask('penetration test');
+  ok(/^Nothing proved on this record holds/.test(silent), 'or not at all', silent);
+  const junk = await r.ask('x'.repeat(3000));
+  ok(/^Nothing proved on this record holds/.test(junk) && junk.length < 200 && !/cannot be opened/.test(await r.say()), 'nonsense gets the same plain answer', `${junk.length} characters`);
+  // the supplier sends a new version of the file: the old line is not an answer any more
+  const changed = join(c.dir, 'v2'); mkdirSync(changed, { recursive: true });
+  writeFileSync(join(changed, 'contoso-annex.docx'), docx(['Contoso Analytics annex', 'The exit plan is being rewritten.', 'All interfaces follow open standards and are documented.']));
+  await c.click(`#list-${bid} button[aria-label="Remove contoso-annex.docx"]`);
+  await c.files(`files-${bid}`, [join(changed, 'contoso-annex.docx')]);
+  ok(await c.until(`/contoso-annex\\.docx/.test(document.getElementById("list-${bid}").innerText)`, 10), 'a new version of their file loads');
+  ok(/^off: /.test(await r.save()), 'nothing is offered until it is checked', await r.save());
+  await c.click('rec-check');
+  ok(await r.says('/no longer do/'), 'the record is checked against it before any new run', await r.say());
+  const after = await r.ask('exit plan');
+  ok(/^Nothing proved on this record holds/.test(after) && /Its page has changed since it was saved/.test(after), 'the line from the changed page stops being an answer', after.replace(/\n+/g, ' ').slice(0, 220));
+  // and it is all still there after the page is closed and opened again
+  await c.goto(PRODUCT);
+  await c.until('document.documentElement.dataset.ready === "yes"', 60);
+  await c.type('rec-owner', saved.one.name);
+  ok(await r.shows(`/^${saved.one.n} lines? on record for/`), 'the record is there when the page is opened again', (await r.out()).slice(0, 120));
+  await c.click('rec-drop'); await sleep(250);
+  ok(/^Press again to delete/.test(await c.run('document.getElementById("rec-drop").textContent')), 'delete asks once more');
+  await c.click('rec-drop');
+  ok(await r.says('/^Deleted the record for/'), 'and then deletes it', await r.say());
+}
+
 async function buyer() {
   console.log('\n— the public-sector buyer —');
   if (!PRODUCT.startsWith('http') && !existsSync(new URL(PRODUCT))) { ok(false, 'there is a product page to walk', PRODUCT); return; }
@@ -325,9 +409,9 @@ async function buyer() {
     await c.type('reviewer', 'A Reviewer');
     await c.click('sign-all');
     for (const id of ['export-zip', 'export-summary', 'export-questions', 'export-packs']) { await c.click(id); await sleep(500); }
-    await sleep(800);
-    const got = readdirSync(c.downloads);
+    const got = await downloaded(c, 4);
     ok(got.length >= 4, 'every export downloads', got.join(', '));
+    const saved = await keepsBoth(c);
 
     // a supplier of the buyer's own: their name, their files, nothing from the example
     await c.click('clear');
@@ -350,8 +434,7 @@ async function buyer() {
     // the example's export is cleared away first: a second download of the same name replaces it
     for (const f of readdirSync(c.downloads)) unlinkSync(join(c.downloads, f));
     await c.click('export-zip');
-    await sleep(1500);
-    const mine = readdirSync(c.downloads).filter((f) => f.endsWith('.zip'));
+    const mine = (await downloaded(c, 1)).filter((f) => f.endsWith('.zip'));
     ok(mine.length === 1, 'their own pack downloads', mine.join(', '));
     await c.click('tab-verify');
     await c.files('verify-files', [join(c.downloads, mine[0])]);
@@ -370,6 +453,7 @@ async function buyer() {
     const lost = await c.run('[...document.querySelectorAll("a[href^=\'#\']")].map((a) => a.getAttribute("href").slice(1)).filter((id) => id && !document.getElementById(id))');
     ok(lost.length === 0, 'every in-page link lands', lost.join(', '));
     await c.shot(join(SHOTS, 'buyer-full.png'), true);
+    await keepsOwn(c, bid, saved);
     await problemsOf(c, 'the product');
   } finally { await c.close(); }
 }

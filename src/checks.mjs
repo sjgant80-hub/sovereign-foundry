@@ -35,7 +35,7 @@ export function sourcesGate(spec) {
 export function fuzzTargets(engine, spec) {
   // the bytes of a hostile input behind a zip's first two letters, so the Word reader takes it
   const pk = (h) => new Uint8Array([0x50, 0x4b, ...(h instanceof Uint8Array ? h : te.encode(typeof h === 'string' ? h.slice(0, 4096) : ''))]);
-  const { E, R, V, Rc, M, S } = engine;
+  const { E, R, V, Rc, M, S, K } = engine;
   const set = setOf(spec), rows = set.rows;
   const brief = E.briefFor(set, { name: 'Zzyzx Fuzz Company', identifiers: ['Zzyzx Fuzz Company'] });
   const bundle = R.buildBundle([R.readDoc('a.txt', te.encode(`Zzyzx Fuzz Company\n${clean(spec).obligations[0]?.proves.join('\n')}`))]);
@@ -45,6 +45,8 @@ export function fuzzTargets(engine, spec) {
   const results = E.mapEvidence(set, findings, brief.brief);
   const matcher = V.compile(brief.brief);
   const pack = E.packOf({ set, org: {}, bundle, receipt, results, acks: [] });
+  const line = { product: 'Fuzz', about: 'Zzyzx', says: 'is evidenced by the line', quote: 'a proved line', source: 'here is a proved line', where: 'a.txt, page 1' };
+  const entry = K.prove(line).entry, book = K.add(K.newBook('Zzyzx'), [entry]).book;
   return {
     'read a file name': (h) => R.readDoc(h, new Uint8Array([1, 2])),
     'read file bytes': (h) => R.readDoc('a.pdf', h),
@@ -58,6 +60,10 @@ export function fuzzTargets(engine, spec) {
     'check a pack': (h) => { E.verifyPack(h, h, h); E.verifyPack(h, receipt, bundle); E.verifyPack(pack, h, bundle); },
     'check a receipt': (h) => { Rc.verifyReceipt(h); Rc.verifyAgainst(h, h); Rc.verifyAgainst(receipt, h); },
     'check acknowledgements': (h) => { E.verifyAcks(h, h); E.verifyAcks(receipt.head, h); },
+    'save a proved line': (h) => { K.prove(h); for (const k of Object.keys(line)) K.prove({ ...line, [k]: h }); K.add(h, h); K.add(book, [h]); K.newBook(h); K.ownerKey(h); },
+    'ask the record': (h) => { K.ask(book, h); K.ask(h, h); K.tally(h); K.forget(h, h); K.exportBook(h); },
+    'check the record': (h) => { K.recheck(book, h); K.recheck(book, [h, { where: h, text: h }]); K.recheck(h, h); K.readBack(h, h); K.readBack(entry, h); K.placeOf(h); },
+    'load a record file': (h) => K.importBook(h),
     'render the matrix': (h) => { M.render(M.resolve(h, h, h)); M.render(h); },
   };
 }

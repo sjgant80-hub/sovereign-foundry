@@ -8,10 +8,14 @@
 //   pack       the evidence pack re-derives from its receipt, and every tampered pack is caught
 //   decision   the adapter's own rules, on a small set built here (limits, sign-offs, the chain of acknowledgements)
 //   strict     the stricter reading's own rules (strict.mjs): lines written here, and what each must be judged as
-// engine = { E: evidence adapter, R: reader, V: review, Rc: receipt, P: protocol, S: stricter reading } as loaded modules.
+//   record     each sample's evidence can be kept: every line reads back from its page, a changed page takes its line out
+//              of the answers, and an overturned answer, a changed quote or another company's name gives nothing
+// engine = { E: evidence adapter, R: reader, V: review, Rc: receipt, P: protocol, S: stricter reading, K: record } as loaded
+// modules.
 // Pure: the same spec and the same engine give the same result. A failure names the obligation and what was seen.
 import { setOf, clean, STATUSES } from './spec.mjs';
 import { zip } from './zip.mjs';
+import { loadedPages, provedLines } from '../product/flow.mjs';
 
 export const PROBE = 'Zzyzx Probe Company';
 const te = new TextEncoder();
@@ -80,7 +84,7 @@ export function battery(engine, spec, opts = {}) {
     if (wants('decision')) decisionChecks(engine, check);
     if (wants('strict')) strictChecks(engine, check);
     if (wants('word')) wordChecks(engine, check);
-    if (wants('truth') || wants('pack')) {
+    if (wants('truth') || wants('pack') || wants('record')) {
       for (const b of s.proof.bids) {
         const who = { name: b.supplier[0], identifiers: b.supplier }, br = E.briefFor(set, who);
         if (!check('truth', br.ok === true, `sample ${b.id}: the engine cannot read its names`, { bid: b.id })) continue;
@@ -96,6 +100,7 @@ export function battery(engine, spec, opts = {}) {
           const cites = run.results.flatMap((r) => r.cites);
           check('truth', cites.every((c) => engine.R.verifyCitation(run.bundle, c)), `sample ${b.id}: a quoted line does not read back from its file`, { bid: b.id });
         }
+        if (wants('record')) recordChecks(engine, run, b, s.name, check);
         // the pack is checked against the stated answers, so only once the answers are the stated ones
         if (wants('pack') && out.failures.length === before) packChecks(engine, set, who, br, run, b, s, check);
       }
@@ -162,6 +167,26 @@ function packChecks(engine, set, who, brief, run, bid, s, check) {
   if (acks.length) t('an acknowledgement is edited', (p) => { p.acks[0].note = 'edited'; });
   if (ev) t('a gap is acknowledged where there is evidence', (p) => { p.acks = E.chainAcks(done.receipt.head, [{ id: ev, action: 'acknowledge', note: '' }], 'Proof Officer', ''); });
   for (const [name, p] of broken) check('pack', E.verifyPack(p, done.receipt, run.bundle).ok === false, `sample ${bid.id}: a tampered pack passes (${name})`, at);
+}
+
+// what a sample proved, kept and looked up again: the same steps the console's record takes
+export function recordChecks(engine, run, bid, product, check) {
+  const { K } = engine, name = bid.supplier[0], at = { bid: bid.id };
+  const bids = [{ n: 1, name, docs: run.bundle.docs, results: run.results }];
+  const linesOf = (from, decisions = new Map()) => provedLines({ bids, decisions, product, from });
+  const evidence = run.results.filter((r) => r.status === 'evidenced'), lines = linesOf(name), made = lines.map((l) => K.prove(l));
+  check('record', lines.length === evidence.flatMap((r) => r.cites).length && made.every((m) => m.ok), `sample ${bid.id}: a proved line is refused by the record`, at);
+  const book = K.add(K.newBook(name), made.map((m) => m.entry)).book, kept = book.entries.length, pages = loadedPages(bids, name);
+  const again = K.recheck(book, pages);
+  check('record', again.same === kept && again.changed === 0 && again.absent === 0, `sample ${bid.id}: a saved line does not read back from its page`, at);
+  const moved = K.recheck(book, pages.map((p) => ({ ...p, text: `${p.text}\nA line added since.` })));
+  check('record', moved.changed === kept && K.ask(moved.book, name).found.length === 0, `sample ${bid.id}: a line from a changed page is still an answer`, at);
+  check('record', linesOf(`${name} and Another`).length === 0, `sample ${bid.id}: another company's name brings these lines`, at);
+  for (const r of evidence.slice(0, 1)) {
+    check('record', K.ask(book, r.cites[0].text).found.length > 0, `sample ${bid.id}: a saved line is not found by its own words`, at);
+    check('record', K.prove({ ...lines[0], quote: `${lines[0].quote} zzyzx` }).ok === false, `sample ${bid.id}: a changed quote goes on the record`, at);
+    for (const action of ['overturn', 'defer']) check('record', linesOf(name, new Map([[`1:${r.id}`, { action }]])).length === lines.length - r.cites.length, `sample ${bid.id}: an answer a person took back (${action}) is still kept`, at);
+  }
 }
 
 // lines written to hold every rule of the stricter reading: what each must be judged as, for the word "blue lane"
@@ -326,4 +351,4 @@ export function decisionChecks(engine, check) {
   check('decision', E.verifyPack(pack, done.receipt, otherBundle).ok === false, 'a pack verifies against other files');
 }
 
-export default { PROBE, DENIALS, STRICT_LINES, STRICT_FILES, WORD_BODY, WORD_LINES, WORD_DEFLATED, bytesOf, read, battery, strictChecks, decisionChecks, wordChecks, adviceFor };
+export default { PROBE, DENIALS, STRICT_LINES, STRICT_FILES, WORD_BODY, WORD_LINES, WORD_DEFLATED, bytesOf, read, battery, recordChecks, strictChecks, decisionChecks, wordChecks, adviceFor };

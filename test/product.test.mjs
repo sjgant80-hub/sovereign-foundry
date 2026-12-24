@@ -28,6 +28,15 @@ test('the product page carries both credits, its law, its gate and its cubes', (
   assert.ok(html.includes('<script type="application/json" id="cubes">'));
 });
 
+test('the page keeps what was proved only when asked, and says where', () => {
+  const html = body(made.product.files['index.html']);
+  assert.match(html, /<h4>Keep what you proved<\/h4>\n<p class="note">One record for each kitchen, in this browser, shared by every tool from this address\. Saved only when you press Save\.<\/p>\n<div id="record"><\/div>/);
+  assert.match(html, /until you delete it/);
+  assert.doesNotMatch(html, /no database/);
+  assert.match(html, /<b>Keep<\/b><span>the record: [^<]*<\/span> <a class="tag off" href="https:\/\/github\.com\/sjgant80-hub\/assertion-store">/);
+  assert.match(made.product.files['README.md'], /one record for each kitchen, to look up later/);
+});
+
 test('reworded evidence is shown red below the bar, gold at it, and unmeasured with no lines', () => {
   const at = (total, caught) => page(small(), { ...made.mint, paraphrase: { total, caught } });
   assert.match(at(10, 7), /class="srow red"><span class="d">R/);

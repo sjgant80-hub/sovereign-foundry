@@ -37,6 +37,17 @@ test('the battery passes a whole spec, and names what a wrong answer should be',
   assert.match(adviceFor('refused', 'evidenced'), /counts for it/);
 });
 
+test('the battery holds the record to its rules, and names the one it breaks', () => {
+  const failing = (K) => battery({ ...engine, K: { ...engine.K, ...K } }, small(), { only: ['record'] }).failures.map((x) => x.what).join('\n');
+  const good = battery(engine, small(), { only: ['record'] });
+  assert.deepEqual([good.failures, good.counts.record], [[], { total: 8, passed: 8 }]);
+  assert.match(failing({ prove: () => ({ ok: false, why: 'no' }) }), /a proved line is refused by the record/);
+  assert.match(failing({ recheck: (b) => ({ book: b, same: 0, changed: b.entries.length, absent: 0 }) }), /a saved line does not read back from its page/);
+  assert.match(failing({ recheck: (b) => ({ book: b, same: b.entries.length, changed: 0, absent: 0 }) }), /a line from a changed page is still an answer/);
+  assert.match(failing({ ask: () => ({ words: [], found: [], waiting: [] }) }), /a saved line is not found by its own words/);
+  assert.match(failing({ prove: (l) => engine.K.prove({ ...l, quote: l.quote.replace(' zzyzx', '') }) }), /a changed quote goes on the record/);
+});
+
 test('the gates on quotes, pins, hostile input and reworded lines', async () => {
   assert.equal(changed('a b c'), 'a zzyzx c');
   const src = sourcesGate(small());
@@ -58,7 +69,7 @@ test('the gates on quotes, pins, hostile input and reworded lines', async () => 
   assert.equal((await integrityGate({ 'vendor/VENDOR.json': '{}', 'vendor/a.mjs': '' }, sha256hex)).failures.length, 1);
   const fuzz = fuzzGate(engine, small());
   assert.deepEqual(fuzz.failures, []);
-  assert.equal(fuzz.total, 260);
+  assert.equal(fuzz.total, 340);
   const brittle = fuzzGate({ ...engine, R: { ...engine.R, readDoc: (n, b) => { if (typeof n !== 'string') throw new Error('brittle'); return engine.R.readDoc(n, b); } } }, small());
   const broke = brittle.failures.find((x) => x.what.startsWith('read a file name broke on '));
   assert.ok(broke.what.endsWith(': brittle') && !broke.what.endsWith('Error: brittle'), broke.what);

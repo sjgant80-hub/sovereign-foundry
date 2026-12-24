@@ -6,9 +6,13 @@
 //   order(files, entries)   → dependencies first                    rewrite(path, source, urls) → source with addresses in place
 //   load(files, entries, opts) → { modules: Map(path → namespace), urls }   opts: { overrides, have, makeUrl, revoke }
 // Pure apart from the URLs it makes: a missing file or an import cycle throws with its name.
-export const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*|^[ \t]*import\s+)(['"])(\.{1,2}\/[^'"\n]*)\2/gm;
+export const IMPORT = /(\bfrom\s*|\bimport\s*\(\s*|^[ \t]*import\s+)(['"])(\.{1,2}\/[^'"\n]*|node:crypto)\2/gm;
+// the one part of Node a cube asks for (the seam under the record hashes with it), and the vendored file that answers it in
+// a tab and in Node alike, so both run the same bytes
+export const STANDS_IN = new Map([['node:crypto', 'vendor/store/page/nodecrypto.mjs']]);
 
 export function resolvePath(from, spec) {
+  if (STANDS_IN.has(spec)) return STANDS_IN.get(spec);
   const parts = String(from).split('/');
   parts.pop();
   for (const p of String(spec).split('/')) {
@@ -79,4 +83,4 @@ export async function load(files, entries, opts = {}) {
   return { modules, urls };
 }
 
-export default { IMPORT, resolvePath, depsOf, order, rewrite, makeUrlFor, load };
+export default { IMPORT, STANDS_IN, resolvePath, depsOf, order, rewrite, makeUrlFor, load };

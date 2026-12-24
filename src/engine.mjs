@@ -2,8 +2,8 @@
 // line and every product it emits load the same files the same way, so what was proven is what runs.
 //   ENGINE                      the entry modules of the engine, by the name the rest of the code calls them
 //   MATRIX, ADAPTER, WITNESS    the other cubes
-//   loadEngine(files, opts)     → { E, R, V, Rc, P, M, S, W, urls }  S is the stricter reading (strict.mjs); W is witness's
-//                                 pure part, cut out of its own text
+//   loadEngine(files, opts)     → { E, R, V, Rc, P, M, S, K, W, urls }  S is the stricter reading (strict.mjs); K is the
+//                                 record of proved lines; W is witness's pure part, cut out of its own text
 import { load } from './loader.mjs';
 import { ADAPTER, STRICT, DOCS, WITNESS, witnessCore } from './mutate.mjs';
 
@@ -15,6 +15,7 @@ export const ENGINE = {
   P: 'vendor/kernels/defensible/src/protocol.mjs',
   M: 'vendor/kernels/matrix/matrix.mjs',
   S: STRICT,
+  K: 'vendor/store/record/record.mjs',
 };
 export const CORE = 'witness-core.mjs';
 

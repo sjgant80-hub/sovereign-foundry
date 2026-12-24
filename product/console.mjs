@@ -8,7 +8,8 @@ import * as Rc from '../vendor/kernels/defensible/src/receipt.mjs';
 import { strictFindings } from '../src/strict.mjs';
 import { zip, unzip } from '../src/zip.mjs';
 import { scoresOf, questionsCsv, summaryHtml, WORD } from './report.mjs';
-import { freeName, folders, exportFiles, checkExport } from './flow.mjs';
+import { freeName, folders, exportFiles, checkExport, loadedPages, provedLines } from './flow.mjs';
+import { mountRecord } from '../vendor/store/record/panel.mjs';
 
 export const MAX_BIDS = 6;
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -34,6 +35,18 @@ export function mountConsole({ document: d, data }) {
   const weights = Object.fromEntries(set.regimes.map((g) => [g.id, 1]));
 
   const err = (msg) => { $('err').textContent = msg || ''; };
+
+  // ---------- the record ----------
+  // whose files are loaded now, checked or not: a name opens its record, its pages check it, and only a check proves lines
+  const loaded = () => (run
+    ? run.bids.map((b) => ({ n: b.n, name: b.name, docs: b.bundle.docs, results: b.results }))
+    : bids.map((b) => ({ n: b.n, name: E.identifiers(b.name)[0], docs: b.files.map((f) => f.doc), results: [] })).filter((b) => b.name && b.docs.length));
+  const record = mountRecord({
+    el: $('record'), product: spec.name,
+    owner: () => loaded().map((b) => b.name),
+    lines: (from) => provedLines({ bids: loaded(), decisions, product: spec.name, from }),
+    pages: (from) => loadedPages(loaded(), from),
+  });
 
   // ---------- the suppliers and their files ----------
   const chipsOf = (bid) => bid.files.map((f, i) => {
@@ -67,7 +80,7 @@ export function mountConsole({ document: d, data }) {
   function renderBids() {
     const host = $('bids');
     host.replaceChildren(...bids.map((bid) => {
-      const nameInput = el('input', { type: 'text', id: `name-${bid.n}`, placeholder: 'as it appears in their records', autocomplete: 'off', value: bid.name, oninput: (e) => { bid.name = e.target.value; run = null; } });
+      const nameInput = el('input', { type: 'text', id: `name-${bid.n}`, placeholder: 'as it appears in their records', autocomplete: 'off', value: bid.name, oninput: (e) => { bid.name = e.target.value; run = null; renderResults(); } });
       const fileInput = el('input', { type: 'file', id: `files-${bid.n}`, multiple: true, accept: '.pdf,.docx,.docm,.txt,.md,.csv,.tsv,.eml,.html,.htm,.json,.xml,.log', onchange: (e) => { addFiles(bid, [...e.target.files]); e.target.value = ''; } });
       const zone = el('label', { class: 'drop', id: `drop-${bid.n}` }, 'Drop their files here, or choose them', fileInput);
       dropZone(zone, (files) => addFiles(bid, files));
@@ -136,6 +149,7 @@ export function mountConsole({ document: d, data }) {
     const host = $('results'), detail = $('detail');
     detail.replaceChildren();
     $('export-box').hidden = !run;
+    record.refresh();
     if (!run) { host.replaceChildren(); return; }
     const strip = el('div', { class: 'summary-strip' }, run.bids.map((b) => {
       const s = E.summarise(b.results), sc = scoresOf(b.results, set, weights);
@@ -190,7 +204,7 @@ export function mountConsole({ document: d, data }) {
       el('div', { class: 'sign' },
         el('label', {}, 'Decision', select),
         el('label', { class: 'grow' }, 'Note', note),
-        el('button', { class: 'btn ghost', type: 'button', id: 'record', onclick: () => {
+        el('button', { class: 'btn ghost', type: 'button', id: 'record-decision', onclick: () => {
           if (!reviewerName()) { err('Type your name under Sign and export first.'); $('reviewer').focus(); return; }
           decisions.set(key, { action: select.value, note: note.value.trim() });
           err('');

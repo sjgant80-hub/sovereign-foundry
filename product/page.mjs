@@ -56,7 +56,7 @@ function gateRows(spec, mint) {
   return `<div class="stack">
 ${ok('G1', 'contract', 'The spec is complete', 'every obligation has a source, a quote, evidence words and a planted line')}
 ${ok('G2', 'sources', 'Quoted word for word', 'every quote is found in its source; a changed word is not')}
-${ok('G3', 'proof', 'The proof battery', 'planted lines counted, negated lines refused, samples answered as stated, tampered packs caught')}
+${ok('G3', 'proof', 'The proof battery', 'planted lines counted, negated lines refused, samples answered as stated, tampered packs caught, saved lines read back')}
 ${ok('G4', 'words', 'Every evidence word proven', 'drop any one and a planted line stops counting')}
 ${ok('G5', 'code', 'Planted bugs in the decision code', 'each one changed the code that decides what counts, and the proof noticed')}
 ${ok('G6', 'fuzz', 'Hostile input', 'broken, huge and poisoned inputs, on every surface the console uses')}
@@ -97,6 +97,7 @@ function organs(mint) {
     ['Decide', 'the cite-or-refuse kernel: quote with page and line, refuse, or send to a person', 'sovereign-law'],
     ['Arrange', 'one question per obligation, sign-offs, the evidence pack and its check', 'sovereign-compliance'],
     ['Show', 'the data-driven matrix: law, words, what is checked, proof', 'sovereign-law'],
+    ['Keep', 'the record: proved lines you save, one book for each company, each read back from its page', 'assertion-store'],
     ['Prove', 'witness: planted bugs and hostile inputs', 'witness'],
     ['Look', 'the house kit and its ship gate', 'house-standard'],
   ];
@@ -110,7 +111,7 @@ function brochure(spec) {
   const who = esc(spec.subject.who), one = esc(spec.subject.one);
   const roles = spec.roles.map((r) => expander(`For the ${r.role}`, ps(esc(r.gets)))).join('');
   const general = [
-    ['Security and data protection', ps('Everything runs in your browser. The files are read in memory and never sent anywhere; the page loads nothing from another site.', `The records of a ${who} are processed by you alone: the publisher never receives them.`, 'There is no server, no account and no database to breach, and no model call leaves the machine.')],
+    ['Security and data protection', ps('Everything runs in your browser. The files are read in memory and never sent anywhere; the page loads nothing from another site.', `The records of a ${who} are processed by you alone: the publisher never receives them.`, 'There is no server and no account to breach, and no model call leaves the machine.', 'A line is kept only when you save it: in this browser, on this computer, until you delete it.')],
     ['Deployment and roll-out', ps('One HTML file. Open it from disk, put it on your intranet or serve it from any static host; it works offline once opened.', `Start with one ${one}: load it, read the quoted lines, sign, and keep the pack with it.`)],
     ['Support and ownership', ps(`MIT licensed by ${PUBLISHER}: yours to keep, change and host, with no licence fee and no per-seat charge.`, 'The source, the spec and every cube, pinned by hash, are public; questions and fixes go through the repository or <a href="https://ai-nativesolutions.com/">ai-nativesolutions.com</a>.')],
     ['Against what you use now', ps('A per-seat tool keeps your records on its servers and charges for each user.', 'A cloud model sends your records out, bills each use, and may answer the same question differently next time.', 'This file keeps your records on your machine, has no per-seat or per-use charge, and gives the same answer on every run.')],
@@ -124,6 +125,7 @@ const paper = (spec) => expander('The method, in full', [
   '<h4>Obligations</h4>', ps('Each obligation is quoted word for word from a primary source, with the date it was read. The quote is checked against the source text before the product can be built.'),
   '<h4>Evidence</h4>', ps('Each obligation carries the words a real record would use to show it. A line of a record carrying one of them, and not negating it, is evidence and is quoted with its file, page and line. A negated line is never evidence. A line that is doubtful goes to a person. Nothing found is a refusal.'),
   '<h4>Sign-off</h4>', ps('A named reviewer agrees, overturns, escalates or acknowledges each answer. Each decision is chained onto the receipt, so a later edit shows.'),
+  '<h4>The record</h4>', ps('A line you save is sealed with the hash of its page and kept in the record of the company it is about. It is an answer only while that page still reads the same.'),
   '<h4>The mint gate</h4>', ps('Before a product is written, its spec is checked, every quote is found in its source, a proof battery runs, each evidence word is dropped in turn, planted bugs are put into the decision code, hostile inputs are thrown at every surface, every cube is compared with its pin and the page is held to the house standard. One failure and no product is written.'),
   '<h4>Reproducible</h4>', ps(`The same spec and the same cubes give the same bytes. <a href="${FOUNDRY_URL}">The Foundry</a> can rebuild this page in your browser and compare it.`),
 ].join(''));
@@ -227,6 +229,12 @@ export function pageHtml({ spec, set, mint, cubes, assets }) {
 <button class="btn ghost" id="export-packs" data-export="packs" type="button">Download the evidence packs</button>
 </div>
 <p class="note" id="export-note"></p>
+</div>
+<div id="record-box">
+<h4>Keep what you proved</h4>
+<p class="note">One record for each ${who}, in this browser, shared by every tool from this address. Saved only when you press Save.</p>
+<div id="record"></div>
+${expander('How the record works', ps('A line goes in only if its words read back, word for word, from its page. An answer you overturned or referred on is never saved.', 'A question is answered with those lines, or not at all. Check them against the files later: a line whose page has changed stops being an answer.', 'It stays in this browser, on this computer. Anyone who uses this browser can open it, so delete it when you are done, or download it to move it.'))}
 </div>
 </div>
 <div id="panel-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
@@ -358,6 +366,8 @@ Built by [Sovereign Foundry](${FOUNDRY_URL}) from [spec.json](spec.json). The sa
 ${spec.start.map((s, i) => `${i + 1}. ${s}`).join('\n')}
 
 Open \`index.html\` from disk or serve the folder from any static host. Nothing is uploaded.
+
+Press Save under "Keep what you proved" and the quoted lines are kept in your browser, one record for each ${spec.subject.who}, to look up later. Each is read back from its page first.
 
 ## What the gate proved at build time
 

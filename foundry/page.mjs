@@ -38,6 +38,7 @@ const PARTS = [
   ['Decide', 'the cite-or-refuse kernel: a quoted line with its page and line, a refusal, or a person', 'sovereign-law'],
   ['Arrange', 'one question per obligation, sign-off, the evidence pack and its check', 'sovereign-compliance'],
   ['Show', 'the data-driven matrix: obligation, source, what is checked, proof', 'sovereign-law'],
+  ['Keep', 'the record: proved lines a person saves, one book for each company, each read back from its page', 'assertion-store'],
   ['Strict', 'a line that denies, only asks or is a heading is never counted as evidence', 'sovereign-foundry'],
   ['Prove', 'the proof battery, planted bugs and hostile input, with witness\'s operators', 'witness'],
   ['Look', 'the house kit and its ship gate', 'house-standard'],
@@ -66,7 +67,7 @@ function proofRows(mint) {
   const notes = {
     contract: 'every obligation has a source, a quote, evidence words and planted lines',
     sources: 'each quote is found in its source; a changed word is not',
-    proof: 'planted lines counted, denials refused, samples answered as stated, tampering caught',
+    proof: 'planted lines counted, denials refused, samples answered as stated, tampering caught, saved lines read back',
     words: 'drop any one evidence word and a planted line stops counting',
     code: 'each fault changed the deciding code, and the proof noticed',
     fuzz: 'broken, huge and poisoned input on every surface',
@@ -132,7 +133,7 @@ const calculator = () => `<div class="glass no-print"><h3>What a new checking to
 
 const method = () => expander('The method, in full', [
   '<h4>The spec</h4>', ps('Sources with their words; obligations quoted from them; evidence words; lines that must count; sample files with the answer each obligation must get; roles, limits and first steps.'),
-  '<h4>Assembly</h4>', ps('The vendored cubes are loaded from their own source text: the reader, the cite-or-refuse kernel, the evidence adapter, the matrix, the house kit. None is rewritten.'),
+  '<h4>Assembly</h4>', ps('The vendored cubes are loaded from their own source text: the reader, the cite-or-refuse kernel, the evidence adapter, the matrix, the record, the house kit. None is rewritten.'),
   '<h4>The eight gates</h4>', ps('The spec is complete. Every quote is in its source. The proof battery passes. Every evidence word is proven. Planted bugs are all caught. Hostile input breaks nothing. Every cube matches its pin. The page meets the house standard.'),
   '<h4>Reproducible</h4>', ps('No clock and no randomness. The same spec and cubes give the same bytes, and a hash chain records the spec, every cube, every count and the product.'),
 ].join(''));

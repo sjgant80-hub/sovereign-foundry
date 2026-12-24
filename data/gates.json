@@ -1,7 +1,7 @@
 {
  "witness": "sjgant80-hub/witness at 6b874a1",
- "total": 383,
- "killed": 383,
+ "total": 387,
+ "killed": 387,
  "clean": true,
  "files": {
   "src/spec.mjs": {
@@ -65,8 +65,8 @@
    "clean": true
   },
   "product/flow.mjs": {
-   "total": 28,
-   "killed": 28,
+   "total": 32,
+   "killed": 32,
    "ignored": 0,
    "clean": true
   },
