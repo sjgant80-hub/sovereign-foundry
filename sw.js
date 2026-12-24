@@ -1,6 +1,6 @@
 // offline copy of the Foundry: the page is cached on the first visit and served from the cache when the network is away.
 // Only requests inside this page's own folder are handled, so a product rebuilt and compared is always fetched fresh.
-const CACHE = 'sovereign-foundry-64b3e6ddbc2e';
+const CACHE = 'sovereign-foundry-5c2907d0f4d2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('sovereign-foundry-') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

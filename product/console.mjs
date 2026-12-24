@@ -35,6 +35,8 @@ export function mountConsole({ document: d, data }) {
   const weights = Object.fromEntries(set.regimes.map((g) => [g.id, 1]));
 
   const err = (msg) => { $('err').textContent = msg || ''; };
+  // a file held by another program, or not fully on this computer yet, cannot be opened by the page
+  const notOpened = (names) => `Not opened, so not read: ${names.join(', ')}. Close ${names.length === 1 ? 'it' : 'them'} in other programs, or finish the download, then add ${names.length === 1 ? 'it' : 'them'} again.`;
 
   // ---------- the record ----------
   // whose files are loaded now, checked or not: a name opens its record, its pages check it, and only a check proves lines
@@ -59,9 +61,10 @@ export function mountConsole({ document: d, data }) {
 
   async function addFiles(bid, list) {
     err('');
+    const left = [], shut = [];   // every file that was not read is named, and the rest go in
     for (const file of list) {
-      if (file.size > 40 * 1024 * 1024) { err(`${file.name} is larger than 40 MB and was not read.`); continue; }
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      if (file.size > 40 * 1024 * 1024) { left.push(`${file.name} is larger than 40 MB and was not read.`); continue; }
+      let bytes; try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { shut.push(file.name); continue; }
       const name = freeName(bid.files.map((f) => f.name), file.name);
       bid.files.push({ name, bytes, doc: R.readDoc(name, bytes), named: null });
       renderBids();
@@ -69,6 +72,8 @@ export function mountConsole({ document: d, data }) {
     }
     run = null;
     renderResults();
+    if (shut.length) left.push(notOpened(shut));
+    err(left.join(' '));
   }
 
   function dropZone(zone, onFiles) {
@@ -276,7 +281,7 @@ export function mountConsole({ document: d, data }) {
   const showHeld = () => { $('verify-list').replaceChildren(...held.map((f) => el('span', { class: 'file', text: f.name }))); };
   async function addVerify(list) {
     for (const file of list) {
-      const bytes = new Uint8Array(await file.arrayBuffer());
+      let bytes; try { bytes = new Uint8Array(await file.arrayBuffer()); } catch { $('verify-out').textContent = notOpened([file.name]); continue; }
       if (/\.zip$/i.test(file.name)) {
         try { for (const [name, data] of Object.entries(unzip(bytes))) held.push({ name, bytes: data }); } catch (e) { $('verify-out').textContent = `${file.name}: ${e.message}`; }
       } else held.push({ name: file.name, bytes });

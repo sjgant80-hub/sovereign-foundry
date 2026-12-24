@@ -34,7 +34,7 @@
   },
   {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8",
+   "commit": "b3647f1",
    "what": "the record: one book of proved lines for each company, with the seam that checks each quote"
   },
   {
@@ -340,49 +340,49 @@
   },
   "store/record/record.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "record/record.mjs",
    "bytes": 9651,
    "sha256": "c6b4ae1a52bfc4fb9dbc319dc59448cfe5bc812a0f5df554d1475ab5a106057f"
   },
   "store/record/shelf.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "record/shelf.mjs",
-   "bytes": 1918,
-   "sha256": "40dca24f74e9c1f380feafeb3ba2276b0935151f2d31653ce4c5ab046012c6e4"
+   "bytes": 2671,
+   "sha256": "aa5b083b45864446b6a0a76379700129567176a7b9c831a5279e15299b955bf2"
   },
   "store/record/panel.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "record/panel.mjs",
-   "bytes": 14605,
-   "sha256": "d535441f410b3bfd893235d380f2d99f20fc56d0d8b4b69c53d93e0435084822"
+   "bytes": 15503,
+   "sha256": "d6c0b53b5ef03f5f620487684f090d31f809d3a98a283035bf87551aca6a3d96"
   },
   "store/vendor/seam/assertion.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "vendor/seam/assertion.mjs",
    "bytes": 6301,
    "sha256": "9e95145009312e3a9b6e3473e1e7845d11532c6d58f60e261c8416913c3a1201"
   },
   "store/vendor/seam/crossing.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "vendor/seam/crossing.mjs",
    "bytes": 15006,
    "sha256": "ff056964c9b1da55dbef0b510dd1cab67b7dbf1d2305d19d6cbccbfe5b4d259b"
   },
   "store/page/nodecrypto.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "page/nodecrypto.mjs",
    "bytes": 448,
    "sha256": "c444b764918403833bf443db274eff8fb9612b6f94be8265fffed538702bb413"
   },
   "store/kernel/sha256.mjs": {
    "repo": "sjgant80-hub/assertion-store",
-   "commit": "417bff8496f3178f0b75b154c4bf80704a230a8a",
+   "commit": "b3647f1dd14e062ee92f7f2adc0838744393631b",
    "from": "kernel/sha256.mjs",
    "bytes": 3103,
    "sha256": "14a021c92ef5cf97cb8096bed5230e96c4f58cfe7877e2ad9b50f3d4f1cc23e9"

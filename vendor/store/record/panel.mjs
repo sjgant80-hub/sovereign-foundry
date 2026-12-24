@@ -37,6 +37,8 @@ const CSS = `
 .rec-say{min-height:1.4em}`;
 
 const CHECKING = '<span class="dim">Checking against the files…</span>';
+const KEPT = 'This browser has agreed to keep this record. Clearing its site data still deletes it.';
+const LOOSE = 'Download a copy. This browser has not agreed to keep the record, so it can clear it by itself.';
 
 export function mountRecord({ el, product, lines, pages, owner, empty }) {
   if (!el) return { refresh() {}, fresh() {} };
@@ -49,6 +51,7 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
       <div class="rec-row"><label>Look something up<input type="text" id="rec-q" placeholder="for example: backup restored" autocomplete="off"></label>
         <button class="btn ghost" id="rec-ask" type="button">Look it up</button></div>
       <div id="rec-out"></div>
+      <p class="hint" id="rec-kept"></p>
       <div class="rec-row"><button class="btn ghost" id="rec-check" type="button">Check against loaded files</button>
         <button class="btn ghost" id="rec-export" type="button">Download this record</button>
         <button class="btn ghost" id="rec-drop" type="button">Delete this record</button></div>
@@ -69,6 +72,7 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
   // a run can cite one line twice; it is offered, counted and saved once
   const offer = () => [...new Map(lines(from()).map((l) => [JSON.stringify([l.about, l.says, l.quote, l.where]), l])).values()];
   const blank = () => { $('rec-owner').value = ''; $('rec-save').disabled = true; };   // at once, so nothing can be saved under the last name while the next is looked for
+  const holds = async () => { $('rec-kept').textContent = (await shelf.kept()) ? KEPT : LOOSE; };   // true of every record here at once, so a late answer is never about the wrong one
   let asked = false, sure = null, turn = 0;   // sure: the record whose deletion was asked for once
 
   // Two looks at the shelf can overlap when files change quickly, and the older one may come back last: only the newest is ever shown. In the same
@@ -90,7 +94,7 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
       save.disabled = offered === 0 || key() === '';
       save.textContent = offered ? `Save ${n(offered, 'proved line')}` : 'Save the proved lines';
       const book = key() ? await shelf.get(key()) : null, t = R.tally(book); if (mine !== turn) return;
-      $('rec-have').hidden = t.total === 0;
+      $('rec-have').hidden = t.total === 0; holds();
       sure = null; $('rec-drop').textContent = 'Delete this record';
       if (!asked) { $('rec-out').innerHTML = t.total ? `<p class="hint">${n(t.total, 'line')} on record for ${esc(book.owner)}: ${Object.entries(t.products).map(([p, k]) => `${k} from ${esc(p)}`).join(', ')}${t.waiting ? `. ${n(t.waiting, 'line')} waiting to be checked against the files` : ''}.</p>` : ''; }
     } catch (e) { if (mine === turn) $('rec-say').innerHTML = `<span class="dim">${esc(shut(e))}</span>`; }   // nobody has pressed anything yet, so it is a note, not a failure
@@ -98,6 +102,7 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
 
   const save = run(async () => {
     if (R.settle(box, names(), []).from !== box.from) { await refresh(); say('The files changed as you pressed Save. Check whose record this is, then press it again.', true); return; }
+    shelf.keep().then(holds);   // asked as Save is pressed, and not waited for: a browser that puts it to the person can take as long as they do
     const made = offer().map(R.prove), good = made.filter((m) => m.ok).map((m) => m.entry), refused = made.length - good.length;
     let r = null;
     await shelf.change(key(), (b) => (r = R.add(b ?? R.newBook($('rec-owner').value), good)).book);
@@ -139,8 +144,10 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
 
   const load = run(async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    const got = R.importBook(await f.text());
+    let words; try { words = await f.text(); } catch { say(`Not loaded: ${f.name} could not be opened. Close it in other programs, or finish the download, then load it again.`, true); return; }
+    const got = R.importBook(words);
     if (!got.ok) { say(`Not loaded: ${got.why}.`, true); return; }
+    shelf.keep().then(holds);
     let r = null;
     await shelf.change(R.ownerKey(got.book.owner), (b) => (r = R.add(b ?? R.newBook(got.book.owner), got.book.entries)).book);
     box = R.named(got.book.owner, from(), names()); asked = false; await refresh();
@@ -170,7 +177,7 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
     await look(); say('Removed that line.');
   }));
   addEventListener('focus', refresh);   // another tool, in another tab, may have saved to the same record meanwhile
-  refresh();
+  holds(); refresh();   // said before the record is shown, so no button moves as it is being pressed
   return { refresh, fresh() { box = { ...box, typedFor: null, name: '' }; asked = false; say(''); blank(); return refresh(); } };
 }
 export default mountRecord;

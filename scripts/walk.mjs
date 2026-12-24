@@ -334,6 +334,7 @@ async function keepsBoth(c) {
   ok((await r.owner()) === one.name && (await r.offers(`/^Save ${one.n} proved line/`)), 'it offers the first supplier\'s proved lines, and no more', `${await r.owner()}: ${await r.save()}`);
   await c.click('rec-save');
   ok(await r.says(`/^Saved ${one.n} new line/`), 'they are saved', await r.say());
+  ok(await c.until('/^Download a copy\\. This browser has not agreed to keep the record/.test(document.getElementById("rec-kept").innerText)', 10), 'until the browser agrees to keep the record, the box says to take a copy', await c.run('document.getElementById("rec-kept").innerText'));
   await r.pick(two.name);
   ok(await c.until(`document.getElementById("rec-owner").value === ${q(two.name)}`, 10) && (await r.offers(`/^Save ${two.n} proved line/`)), 'the second supplier has a record of its own', `${await r.owner()}: ${await r.save()}`);
   await c.click('rec-save');
@@ -371,6 +372,11 @@ async function keepsOwn(c, bid, saved) {
   await c.click(`#list-${bid} button[aria-label="Remove contoso-annex.docx"]`);
   await c.files(`files-${bid}`, [join(changed, 'contoso-annex.docx')]);
   ok(await c.until(`/contoso-annex\\.docx/.test(document.getElementById("list-${bid}").innerText)`, 10), 'a new version of their file loads');
+  // another program holds one of two more files: the browser gives its name and refuses its bytes
+  const held = join(changed, 'held-register.csv'), beside = join(changed, 'contoso-contacts.txt'); writeFileSync(held, 'id,action\n1,Backups restored on 3 March 2026\n'); writeFileSync(beside, 'Contoso Analytics keeps a list of contacts.\n');
+  await c.run("for (const k of ['arrayBuffer', 'text']) { const was = Blob.prototype[k]; Blob.prototype[k] = function () { return /^held/.test(this.name || '') ? Promise.reject(new DOMException('The requested file could not be read', 'NotReadableError')) : was.call(this); }; }");
+  await c.files(`files-${bid}`, [held, beside]);
+  ok(await c.until(`document.getElementById("err").innerText === ${q("Not opened, so not read: held-register.csv. Close it in other programs, or finish the download, then add it again.")} && /contoso-contacts\\.txt/.test(document.getElementById("list-${bid}").innerText)`, 10), 'a file that cannot be opened is named, and the others are read', await c.run('document.getElementById("err").innerText'));
   ok(/^off: /.test(await r.save()), 'nothing is offered until it is checked', await r.save());
   await c.click('rec-check');
   ok(await r.says('/no longer do/'), 'the record is checked against it before any new run', await r.say());

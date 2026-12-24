@@ -232,9 +232,9 @@ export function pageHtml({ spec, set, mint, cubes, assets }) {
 </div>
 <div id="record-box">
 <h4>Keep what you proved</h4>
-<p class="note">One record for each ${who}, in this browser, shared by every tool from this address. Saved only when you press Save.</p>
+<p class="note">One record for each ${who}, in this browser, shared by every tool on this site. Saved only when you press Save.</p>
 <div id="record"></div>
-${expander('How the record works', ps('A line goes in only if its words read back, word for word, from its page. An answer you overturned or referred on is never saved.', 'A question is answered with those lines, or not at all. Check them against the files later: a line whose page has changed stops being an answer.', 'It stays in this browser, on this computer. Anyone who uses this browser can open it, so delete it when you are done, or download it to move it.'))}
+${expander('How the record works', ps('A line goes in only if its words read back, word for word, from its page. An answer you overturned or referred on is never saved.', 'A question is answered with those lines, or not at all. Check them against the files later: a line whose page has changed stops being an answer.', 'The record stays in this browser, on this computer. Anyone who uses this browser can open it, so delete it when you are done on a shared one. It holds 5,000 lines.', 'Press Download this record to keep a copy. Clearing your browsing data deletes the record. A browser that has not agreed to keep it can clear it when the disk is short, and Safari clears it after seven days of use without a visit.', 'A copy loads back here, or on a colleague\'s computer. Each of its lines is checked against its page there before it counts as an answer.'))}
 </div>
 </div>
 <div id="panel-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>

@@ -154,7 +154,8 @@ export function mountEditor({ document: d, start, engine, onChange }) {
       if (!f) return;
       note.textContent = `Reading ${f.name}…`;
       await paint();
-      const doc = R.readDoc(f.name, new Uint8Array(await f.arrayBuffer()));
+      let bytes; try { bytes = new Uint8Array(await f.arrayBuffer()); } catch { note.textContent = `${f.name} could not be opened. Close it in other programs, or finish the download, then add it again.`; return; }
+      const doc = R.readDoc(f.name, bytes);
       if (doc.state === 'unread') { note.textContent = `${f.name} was not read: ${doc.why || 'no readable page'}`; return; }
       src.text = doc.pages.map((p) => p.lines.join('\n')).join('\n\n');
       if (!str(src.title)) src.title = f.name.replace(/\.[^.]*$/, '');
@@ -291,13 +292,15 @@ export function mountEditor({ document: d, start, engine, onChange }) {
     const note = el('p', { class: 'note', 'aria-live': 'polite' });
     const listFiles = () => filesHost.replaceChildren(...b.records.map((r, k) => el('span', { class: 'file read' }, str(r.name), ' ', button('×', () => { b.records.splice(k, 1); answers.delete(i); changed(); listFiles(); }, 'x'))));
     const add = el('input', { type: 'file', multiple: true, accept: RECORD_TYPES, onchange: async (e) => {
+      const shut = [];
       for (const f of [...e.target.files]) {
-        const bytes = new Uint8Array(await f.arrayBuffer());
+        let bytes; try { bytes = new Uint8Array(await f.arrayBuffer()); } catch { shut.push(f.name); continue; }
         const binary = R.kindOf(f.name, bytes) === 'pdf' || R.isWord(f.name, bytes);
         let name = f.name, n = 2;
         while (b.records.some((r) => r.name === name)) name = f.name.replace(/(\.[^.]*)?$/, ` (${n++})$1`);
         b.records.push(binary ? { name, base64: toBase64(bytes) } : { name, text: R.decodeText(bytes) });
       }
+      note.textContent = shut.length ? `Could not be opened, so not added: ${shut.join(', ')}. Close them in other programs, or finish the download, then add them again.` : '';
       e.target.value = '';
       answers.delete(i);
       changed();
