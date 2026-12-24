@@ -48,7 +48,7 @@ const LOOSE = 'Download a copy. This browser has not agreed to keep the record, 
 export function mountRecord({ el, product, lines, pages, owner, empty, readers }) {
   if (!el) return { refresh() {}, fresh() {}, record: null };
   el.innerHTML = `<style>${CSS}</style>
-    <div class="rec-row"><label id="rec-several" hidden>Whose lines?<select id="rec-from"></select></label>
+    <div class="rec-row"><label id="rec-several" hidden>Whose files?<select id="rec-from"></select></label>
       <label>Whose record?<input type="text" id="rec-owner" list="rec-owners" placeholder="client, matter or company" autocomplete="off"></label><datalist id="rec-owners"></datalist>
       <button class="btn primary" id="rec-save" type="button" disabled>Save the proved lines</button></div>
     <p class="rec-say" id="rec-say" role="status" aria-live="polite"></p>

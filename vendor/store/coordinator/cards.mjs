@@ -76,9 +76,9 @@ export const CSS = `
 .ask textarea{display:block;width:100%;box-sizing:border-box;min-height:4.6rem;resize:vertical;font:1rem/1.45 var(--sans);color:var(--ink);background:var(--bg);border:1px solid var(--line2);border-radius:.5rem;padding:.6rem .7rem}
 .ask textarea:focus-visible,.ask-card:focus-visible{outline:2px solid var(--cyan);outline-offset:1px}
 .ask>label{display:flex;flex-direction:column;gap:.3rem;font:600 .82rem/1.3 var(--sans);color:var(--muted)}
-.ask-steps{display:flex;flex-wrap:wrap;gap:.45rem 1.5rem;list-style:none;margin:.7rem 0 0;padding:0}
+.ask-steps{display:flex;flex-wrap:wrap;gap:.45rem 1.5rem;list-style:none;margin:.7rem 0 0;padding:0 1.2rem 0 0}
 .ask-steps li{position:relative}
-.ask-steps li+li::before{content:"→";position:absolute;left:-1.2rem;color:var(--muted);font-weight:400}
+.ask-steps li:not(:last-child)::after{content:"→";position:absolute;right:-1.2rem;color:var(--muted);font-weight:400}
 .ask-steps li{display:flex;align-items:center;gap:.4rem;font:600 .78rem/1 var(--sans);color:var(--muted);border:1px solid var(--line2);border-radius:2rem;padding:.45rem .75rem}
 .ask-steps li.on{color:var(--ink);border-color:var(--cyan);box-shadow:0 0 0 1px var(--cyan)}
 .ask-steps b{color:var(--cyan)}
@@ -90,17 +90,18 @@ export const CSS = `
 .ask-card summary,.ask-how summary{cursor:pointer;font:600 .82rem/1.4 var(--sans);color:var(--muted);padding:.35rem 0}
 .ask-card ol{margin:.2rem 0 .4rem;padding-left:1.2rem;font:.85rem/1.5 var(--sans);color:var(--muted)}
 .ask-one{border-top:1px solid var(--line);margin-top:.7rem;padding-top:.7rem}
+.ask-one .btn{margin-top:.5rem}
 .ask-card .ask-row{color:var(--ink);overflow-wrap:anywhere}
 .ask-card .rec-row{margin:.6rem 0 0}`;
 
 const FEW = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
 /** how(m, rule) → the fold under the box: what each step does under the rule in use, and what was measured (measured.mjs) */
 export const how = (m, { depth, use, [use]: by } = L.RULE) => `<details class="ask-how"><summary>How a question is answered</summary>
-<p>Four steps, the cheapest first. Each one settles the question or hands it up.</p>
-<p><b>1. The record.</b> If the question was settled before, from these same files, the kept answer comes back once its line has been read on the page again. Nothing else runs. Lines other tools proved for the same client are read with your files.</p>
+<p>Four steps, the quickest first. Each one settles the question or passes it to the next.</p>
+<p><b>1. The record.</b> Press Keep under an answer and it is saved here. Ask the same question of the same files again and it comes back, once its line has been read on the page again. Lines saved under this name in our other tools are read with your files.</p>
 <p><b>2. Small reader.</b> A small model weighs every line by words and by meaning. It leaves out what cannot be the answer, such as a line with no date in it when you ask for a date, and passes on the likeliest. It never answers by itself.</p>
-<p><b>3. Deeper reader.</b> A larger model reads those one at a time, at most ${FEW[depth]}, and ${by.after ? `${FEW[by.after]} more after a clear yes` : 'stops at the first clear yes'}. Nothing is stated without its yes.</p>${by.doubt ? `
+<p><b>3. Deeper reader.</b> A larger model reads those one at a time, at most ${FEW[depth]}, and ${by.after ? `${FEW[by.after]} more after a clear yes` : 'stops at the first clear yes'}. A yes is clear when its score passes a mark that was fixed before the test. Nothing is stated without one.</p>${by.doubt ? `
 <p>A line is stated only when it stands clear of the others. How open the choice still is, is measured as entropy, the estate’s reading of GEP by Gary W. Floyd. Lines that give the same figure back each other up.</p>` : ''}
 <p><b>4. A person.</b> Anything still unclear comes to you with the nearest lines. Choose one, paste the right words, say the files do not answer it, or leave it on the list.</p>
-<p>An answer is always a line of a page, never written by a model. Both readers run in this browser: their files come once from this site, and your files and questions are never sent.</p>${m ? `
+<p>An answer is always a line of a page, never written by a model. If the answer takes more than one line, ask for each part. Both readers run in this browser: their files come once from this site, and your files and questions are never sent.</p>${m ? `
 <p>${m}</p>` : ''}</details>`;
