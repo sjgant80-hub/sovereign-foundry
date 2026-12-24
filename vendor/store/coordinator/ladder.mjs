@@ -1,27 +1,36 @@
 // ladder.mjs — one question, four steps, the cheapest first: the record, the small reader, the deeper reader, a person.
 // Each step either settles the question or hands it up with what it found. The record settles what was settled before, and only while the pages still read the same; and the lines any tool proved for this client on
-// pages that are not open here are read along with the pages that are. The small reader settles only when the words,
-// the meaning and its own rule all point at one line and nothing else is close. The deeper reader takes the likeliest lines one at a time and stops at the first clear yes. Whatever is left goes to a person, with
-// the likeliest line in front of them. Nothing is written: every answer is a line of a page, and what a person keeps goes into the record, so the same question is never paid for twice.
-//   climb({ question, book, files, hands, rule, base, again, onStep })   → { question, by, kind, line, near, why, reads, path, base, entry }
+// pages that are not open here are read along with the pages that are. The small reader weighs every line by words and by meaning, leaves out those that could not be the answer, and passes on the likeliest. The deeper
+// reader takes them one at a time, and a line is stated only when it says yes and the line stands clear of the others. Whatever is left goes to a person, with the likeliest line in front of them.
+// Nothing is written: every answer is a line of a page, and what a person keeps goes into the record, so the same question is never paid for twice.
+//   climb({ question, book, files, hands, rule, again, onStep })   → { question, by, kind, line, near, why, reads, path, entry }
 //         files: null when there is nothing to read, else { pages, set, text(where), unit, kept }     hands: { look(question), read(question, id) }, the readers     onStep(path, doing): told as each step begins and ends
 //         pages: how many are open     kept: how many lines of the record are read with them     unit: what the pages are when they are not pages ('clause')     again: true to read the files even when the record holds the answer
-//         by: 'record' | 'small' | 'deep' | 'person'     kind: 'answer' | 'none' (a person said the files do not say) | 'ask' (a person is needed)
+//         by: 'record' | 'deep' | 'person'     kind: 'answer' | 'none' (a person said the files do not say) | 'ask' (a person is needed)
 //   recall(book, question, files)   → what the record holds for this question: { kind, entry, said, before, why }
 //   onRecord(book, pages)           → the record's proved lines on pages that are not among these: [{ where, kept: [[about, words]] }], for the readers
-//   keep(book, { question, by, person, files, line, product })   → { ok, book, entry } | { ok: false, why }     by: 'small' | 'deep' | 'person' | 'none' | 'waiting'
+//   keep(book, { question, by, person, files, line, product })   → { ok, book, entry } | { ok: false, why }     by: 'small' | 'deep' | 'person' | 'none' | 'waiting'. This rule never lets the small reader answer; a product with an engine of its own may
 //   asLine({ question, by, person, files, line, product })         → that answer as a line for record.mjs prove(), for a product that saves several at once
 //   said(entry)                     → what a kept line says of its question, or null for a line of any other kind
 //   waiting(book)                   → the questions left for a person: [{ question, entry }]      same(a, b) → whether two lines { quote, where } are one answer
 //   earlier(entry, text)            → an answer kept before, held against the files open now: { line, who, is } or null    is: 'stands' its words are still there | 'gone' they are not | 'none' a person said the files do not answer it
 //   against(was, line)              → why a new answer needs a person when that one was given before, or '' when it does not
-//   settles(look, rule, base)       → whether the small reader may settle it      sheet(rows) → the answers as a table file
-// The rule is fixed numbers (rule.use 'fixed'). The other rule in here lets the entropy of the questions so far set the line instead (rule.use 'stream', the law in vendor/femto-cube): it is put to the same sealed
-// questions, and takes over when it beats the fixed one. Pure but for the hands it is given; input it cannot read goes to a person, never a throw.
+//   standing(best, had, by, asks)   → how well the best line stands among the lines read so far      sheet(rows) → the answers as a table file
+// The rule. A line's standing is the deeper reader's score for it, raised as far as words, meaning and the small reader's own choice agree on it, and lowered by the entropy of the lines read, which is how open the
+// scores leave which of them it is, from 0 (one of them) to 1 (any of them): score × (1 + agree × agreement − doubt × entropy). It is stated when that is over the line. With both weights at nothing it is a plain fixed line on the score, and that is the
+// other rule in here (rule.use 'fixed'). Both were set on the same open questions by the same price, a wrong answer costing five right ones, and put to the same sealed ones; the one that did better there is in use.
+// Pure but for the hands it is given; input it cannot read goes to a person, never a throw.
 import R from '../record/record.mjs';
-import { baseline, observe, threshold } from './vendor/femto-cube/law.mjs';
+import { asksFor, agree } from './kind.mjs';
+import { entropy } from './vendor/femto-cube/law.mjs';
 
-export const RULE = Object.freeze({ v: 'coordinator-rule/1', use: 'fixed', sure: 0.8, clear: 1400000, depth: 4, stream: Object.freeze({ mean: 0.823, sd: 0.186, n: 10, k: 0, window: 40 }) });
+// depth: how many lines the deeper reader takes at most     line: what a standing must be over     after: how many more lines are read once a line stands, in case a better one follows
+export const RULE = Object.freeze({
+  v: 'coordinator-rule/2', use: 'fixed', depth: 4,
+  entropy: Object.freeze({ agree: 0.75, doubt: 1.5, line: 1750000, after: 1 }),
+  fixed: Object.freeze({ agree: 0, doubt: 0, line: 1400000, after: 0 }),
+});
+const SHARP = 4e-6;           // how sharply the deeper reader's scores are weighed against each other: a quarter of a million apart is e to one
 const arr = (x) => (Array.isArray(x) ? x : []);
 const isObj = (x) => x !== null && typeof x === 'object';
 const tidy = (x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '');
@@ -98,8 +107,15 @@ export function waiting(book) {
   return [...last.values()];
 }
 
-/** The small reader settles a question when everything it looks by agrees and it is not torn between the nearest lines: how torn is too torn is the rule's number, or the running baseline of the questions so far. */
-export const settles = (look, rule, base) => look.agree === true && look.h <= (rule.use === 'stream' ? threshold(base, rule.stream.k) : rule.sure);
+/** likeliest(had) → of the lines read, the one the deeper reader says yes to most surely; null when it says yes to none */
+export const likeliest = (had) => had.filter((x) => x.yes).reduce((a, x) => (a && a.score >= x.score ? a : x), null);
+
+/** standing: a line that gives the same value, or the same words, is no rival of the best one. It says the same */
+export function standing(best, had, by, asks = null) {
+  const rivals = had.filter((x) => x === best || !x.yes || !(x.line.quote === best.line.quote || agree(asks, x.line.quote, best.line.quote)));
+  const pull = rivals.map((x) => Math.exp((x.score - best.score) * SHARP)), all = pull.reduce((a, b) => a + b, 0);
+  return best.score * (1 + by.agree * best.agree - by.doubt * (rivals.length > 1 ? entropy(pull.map((p) => p / all)) : 0));
+}
 
 export const same = (a, b) => a.quote === b.quote || (a.where === b.where && (a.quote.includes(b.quote) || b.quote.includes(a.quote)));     // the same words are the same answer, whichever tool named the page
 export const lineOf = (entry) => ({ quote: entry.claim.o, where: R.placeOf(entry).where });
@@ -115,40 +131,46 @@ export function against(was, line) {
   return `${was.is === 'none' ? `${was.who} said the files do not answer it` : was.is === 'gone' ? 'it was answered before with words these files no longer hold' : 'it was answered before with another line'}, so a person decides`;
 }
 
-export async function climb({ question, book, files, hands, rule = RULE, base = null, again = false, onStep = () => {} } = {}) {
-  const path = [], q = tidy(question); let reads = 0, now = base || baseline(rule.stream);
+const lines = (n) => `${n} ${n === 1 ? 'line' : 'lines'}`;
+const one = (a, b) => same(a, b) || (a.id !== undefined && a.id === b.id);     // the two readers may quote two sentences of one line
+const beside = (line, list, most) => arr(list).filter((x, i, all) => !(line && one(x, line)) && all.findIndex((y) => one(x, y)) === i).slice(0, most);     // each once, and never the one it stands beside
+export async function climb({ question, book, files, hands, rule = RULE, again = false, onStep = () => {} } = {}) {
+  const path = [], q = tidy(question), had = []; const by = rule[rule.use], asks = asksFor(q);
   const tell = (doing) => onStep(path.map((x) => ({ ...x })), doing), step = (who, did) => { path.push({ who, did }); };
-  const end = (by, kind, more) => { const out = { question: q, by, kind, line: null, near: [], why: '', entry: null, reads, path, base: now, ...more }; tell(null); return out; };
+  const end = (who, kind, more) => { const out = { question: q, by: who, kind, line: null, near: [], why: '', entry: null, reads: had.length, path, ...more }; tell(null); return out; };
   let was = null, first = [];     // first: the answer kept before, when its words are still in the files: a person sees it before the nearest lines
-  const toPerson = (why, line, near) => { step('person', why); return end('person', 'ask', { why, line, near: [...first, ...arr(near).filter((x) => !first.some((w) => same(x, w)))].filter((x) => !line || !same(x, line)).slice(0, 3) }); };
+  // three lines at most, each once: the one given, the answer kept before, then the others
+  const toPerson = (why, line, near) => { step('person', why); return end('person', 'ask', { why, line, near: beside(line, [...first, ...arr(near)], line ? 2 : 3) }); };
   if (keyOf(q) === '') return toPerson('there is no question', null, []);
   tell('record');
-  const held = recall(book, q, files), had = again && held.kind ? { ...held, kind: null, before: held.entry, why: 'answered before, and asked again' } : held;
-  step('record', files && files.kept > 0 && !had.kind ? `${had.why}. ${files.kept === 1 ? 'The line' : `The ${files.kept} lines`} it holds from other files ${files.kept === 1 ? 'is' : 'are'} read too` : had.why);
-  if (had.kind) return end('record', had.kind, { line: lineOf(had.entry), entry: had.entry, why: had.why });
+  const held = recall(book, q, files), kept = again && held.kind ? { ...held, kind: null, before: held.entry, why: 'answered before, and asked again' } : held;
+  step('record', files && files.kept > 0 && !kept.kind ? `${kept.why}. ${files.kept === 1 ? 'The line' : `The ${files.kept} lines`} it holds from other files ${files.kept === 1 ? 'is' : 'are'} read too` : kept.why);
+  if (kept.kind) return end('record', kept.kind, { line: lineOf(kept.entry), entry: kept.entry, why: kept.why });
   if (!files) return toPerson('there is nothing open to read', null, []);
   try {
-    was = earlier(had.before, files.text); first = was && was.is === 'stands' ? [was.line] : []; tell('small');
-    const L = await hands.look(q), settle = (by, line) => { const why = against(was, line); return why ? toPerson(why, line, L.near) : end(by, 'answer', { line, near: L.near }); };
+    was = earlier(kept.before, files.text); first = was && was.is === 'stands' ? [was.line] : []; tell('small');
+    const L = await hands.look(q);
     if (!L.open) { step('small', 'looked by words alone: the readers are not open'); return toPerson('the readers are not open', null, L.near); }
-    const sure = settles(L, rule, now); now = observe(now, L.h, rule.stream.window);
-    if (sure) { step('small', 'words and meaning agree on one line'); return settle('small', L.pick); }
-    step('small', L.agree ? 'too close to call between the nearest lines' : 'words and meaning point at different lines');
-    let best = null;
-    for (const id of L.order.slice(0, rule.depth)) {
+    const some = L.read.slice(0, rule.depth), holding = asks ? ` that ${some.length === 1 ? 'holds' : 'hold'} ${asks.says}` : '';
+    step('small', some.length ? `weighed ${lines(L.lines)} by words and by meaning, and passed on the likeliest ${some.length === 1 ? 'one' : some.length}${holding}` : `weighed ${lines(L.lines)}, and none of them ${asks ? `holds ${asks.says}` : 'could be the answer'}`);
+    if (!some.length) return toPerson(asks ? `no line here holds ${asks.says}` : 'no line here could be the answer', null, L.near);
+    let best = null, clear = false;
+    for (const x of some) {
       tell('deep');
-      const x = await hands.read(q, id); reads++;
-      if (x.verdict === 'ANSWER' && x.line && (!best || x.score > best.score)) best = x;
-      if (best && best.score > rule.clear) break;
+      const r = await hands.read(q, x.id); had.push({ agree: x.agree, score: r.score, yes: r.verdict === 'ANSWER' && !!r.line, line: r.line || x.line });
+      best = likeliest(had); clear = best !== null && standing(best, had, by, asks) > by.line;
+      if (clear && had.length - 1 - had.indexOf(best) >= by.after) break;
     }
-    const lines = `${reads} ${reads === 1 ? 'line' : 'lines'}`;
-    if (best && best.score > rule.clear) { step('deep', `read ${lines} and found a clear answer`); return settle('deep', best.line); }
-    step('deep', best ? `read ${lines} and found a likely one, not a clear one` : `read ${lines} and none of them answers it`);
-    return toPerson(best ? 'the likeliest line is not clear enough to state' : 'no line it read answers the question', best ? best.line : null, L.near);
+    // beside the answer, or for a person to choose from: the surest yes first, then what came nearest to one, then the likeliest that were not read
+    const others = [...had.filter((x) => x !== best).sort((a, b) => b.yes - a.yes || b.score - a.score), ...L.read].map((x) => x.line).concat(L.near), line = best && best.line, read = `read ${lines(had.length)}`;
+    if (clear) { step('deep', `${read} and found a clear answer`); const why = against(was, line); return why ? toPerson(why, line, others) : end('deep', 'answer', { line, near: beside(line, others, 3) }); }
+    const torn = best !== null && standing(best, [best], by) > by.line;     // clear by itself, and not once the others are weighed
+    step('deep', torn ? `${read} and found more than one that could be it` : best ? `${read} and found a likely one, not a clear one` : `${read} and none of them answers it`);
+    return toPerson(torn ? 'more than one line could be the answer' : best ? 'the likeliest line is not clear enough to state' : 'no line it read answers the question', line, others);
   } catch (e) { return toPerson(`the readers stopped: ${(isObj(e) && e.message) || e}`, null, []); }
 }
 
 const cell = (v) => { const t = String(v ?? ''), s = /^[=+\-@\t]/.test(t) ? `'${t}` : t; return /[",\n]/.test(s) ? `"${s.split('"').join('""')}"` : s; };     // a cell that a spreadsheet would run as a formula is kept as words
 export const sheet = (rows) => ['Question,Answer,File and page,Answered by', ...arr(rows).map((r) => [r.question, r.answer, r.where, r.who].map(cell).join(','))].join('\r\n') + '\r\n';
 
-export default { RULE, keyOf, said, recall, onRecord, asLine, lineOf, keep, waiting, settles, same, earlier, against, climb, sheet };
+export default { RULE, keyOf, said, recall, onRecord, asLine, lineOf, keep, waiting, likeliest, standing, same, earlier, against, climb, sheet };

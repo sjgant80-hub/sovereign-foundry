@@ -1,2 +1,2 @@
-// measured.mjs — the sealed test's result, in the words the box shows. Written by tools/coordinator-proof.mjs --words from proof/run.json; --check compares the two.
-export const MEASURED = "Tested on 150 questions about files nobody who built it had seen. It answered 57 by itself, 51 right and 6 wrong, and handed 93 to a person. The files do answer 90 of the questions, and for 78 of those it gave or showed the right line. Of the 60 they do not answer, 57 went to a person.";
+// measured.mjs — the sealed test's result, in the words the box shows. Written by tools/coordinator-proof.mjs --words from proof-2/run.json; --check compares the two.
+export const MEASURED = "Tested on 300 questions about files nobody who built it had seen. It answered 91 by itself, 88 right and 3 wrong, and handed 209 to a person. The files do answer 180 of the questions, and for 158 of those it gave or showed the right line. Of the 120 they do not answer, 119 went to a person.";

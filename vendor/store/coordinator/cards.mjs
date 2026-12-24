@@ -93,12 +93,14 @@ export const CSS = `
 .ask-card .ask-row{color:var(--ink);overflow-wrap:anywhere}
 .ask-card .rec-row{margin:.6rem 0 0}`;
 
-/** HOW: the fold under the box. It says what each step does and what was measured (measured.mjs) */
-export const how = (m) => `<details class="ask-how"><summary>How a question is answered</summary>
+const FEW = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
+/** how(m, rule) → the fold under the box: what each step does under the rule in use, and what was measured (measured.mjs) */
+export const how = (m, { depth, use, [use]: by } = L.RULE) => `<details class="ask-how"><summary>How a question is answered</summary>
 <p>Four steps, the cheapest first. Each one settles the question or hands it up.</p>
 <p><b>1. The record.</b> If the question was settled before, from these same files, the kept answer comes back once its line has been read on the page again. Nothing else runs. Lines other tools proved for the same client are read with your files.</p>
-<p><b>2. Small reader.</b> A small model weighs every line by words and by meaning. It answers only when both point at one line and no other line is close.</p>
-<p><b>3. Deeper reader.</b> A larger model reads the likeliest lines one at a time, at most ${['', 'one', 'two', 'three', 'four', 'five', 'six'][L.RULE.depth]}, and stops at the first clear yes.</p>
+<p><b>2. Small reader.</b> A small model weighs every line by words and by meaning. It leaves out what cannot be the answer, such as a line with no date in it when you ask for a date, and passes on the likeliest. It never answers by itself.</p>
+<p><b>3. Deeper reader.</b> A larger model reads those one at a time, at most ${FEW[depth]}, and ${by.after ? `${FEW[by.after]} more after a clear yes` : 'stops at the first clear yes'}. Nothing is stated without its yes.</p>${by.doubt ? `
+<p>A line is stated only when it stands clear of the others. How open the choice still is, is measured as entropy, the estate’s reading of GEP by Gary W. Floyd. Lines that give the same figure back each other up.</p>` : ''}
 <p><b>4. A person.</b> Anything still unclear comes to you with the nearest lines. Choose one, paste the right words, say the files do not answer it, or leave it on the list.</p>
 <p>An answer is always a line of a page, never written by a model. Both readers run in this browser: their files come once from this site, and your files and questions are never sent.</p>${m ? `
 <p>${m}</p>` : ''}</details>`;

@@ -81,7 +81,7 @@ export function mountAsk({ el, product, readers, pages, open = pages, apart = ()
   const $ = (id) => el.querySelector('#' + id), say = (msg, bad) => { $('ask-say').innerHTML = msg ? `<span class="${bad ? 'fail' : 'pass'}">${esc(msg)}</span>` : ''; };
   const bar = (got, of) => { const b = $('ask-bar'); b.hidden = of === undefined; if (!b.hidden) { b.max = of; b.value = got; } };
   const setNow = async () => setOf((await pages()).map((p) => ({ where: p.where, text: p.text })));
-  let running = false, stop = false, base = null, left = [], turn = 0;     // turn: a run ends without a word when other files are opened under it
+  let running = false, stop = false, left = [], turn = 0;     // turn: a run ends without a word when other files are opened under it
   const C = cards({ out: $('ask-out'), me: $('ask-me'), product, record: { ...record, changed: async () => { await record.changed(); tools(); } }, setNow, say, again: (x, i) => go([x.question], { again: true, at: i }) });
   const light = (who) => { for (const li of $('ask-steps').children) li.classList.toggle('on', li.dataset.step === who); };
   function tools() {
@@ -108,7 +108,7 @@ export function mountAsk({ el, product, readers, pages, open = pages, apart = ()
       for (const [i, question] of asked.entries()) {
         if (stop) break;
         if (asked.length > 1) $('ask-say').textContent = `Question ${i + 1} of ${asked.length}.`;
-        const r = await L.climb({ question, book, files, hands, base, again, onStep: (path, doing) => light(doing) }); base = r.base;
+        const r = await L.climb({ question, book, files, hands, again, onStep: (path, doing) => light(doing) });
         if (mine !== turn) return;
         C.put({ question, files, r, kept: '', todo: todo() }, at < 0 ? C.list.length : at); tools();
       }

@@ -826,50 +826,355 @@ const _default = { MIN_COVERAGE, SHORT, READ, pickSentence, answerFrom, toRead, 
 return { MIN_COVERAGE, pickSentence, answerFrom, toRead, quoteAt, answerRead, default: _default };
 })();
 
-// coordinator/vendor/femto-cube/law.mjs
-const M10_law = (() => {
-// femto-cube/src/coordinator.mjs, lines 13 to 58, as they stand there (see SOURCE.json)
-/** entropy(p) → the normalised Shannon entropy of a distribution in [0, 1]; NaN when p is not a distribution over at least two labels */
-function entropy(p) {
-  if (!Array.isArray(p) || p.length < 2 || !p.every((x) => typeof x === 'number' && x >= 0 && x <= 1)) return NaN;
-  return -p.reduce((a, x) => a + (x > 0 ? x * Math.log(x) : 0), 0) / Math.log(p.length);
+// coordinator/kind.mjs
+const M10_kind = (() => {
+// kind.mjs — what kind of answer a question asks for, and whether a line could be that answer at all. "How long is the notice?" is not answered by a line with no length of time in it, however like the question it
+// reads; the top of an email says who wrote and when, and nothing else; and a form with its blanks still to fill in ("[Retention percentage]") says nothing of the deal that was made. Such a line is never read for an
+// answer and never stated.
+//   asksFor(question)      → { want: [kinds], says: 'a length of time' }, or null: a question that may be answered in any words (who, where, why, yes or no, or one this cannot tell) asks for no kind
+//   holds(asks, text)      → whether the text holds one of the kinds asked for; true when none is
+//   could(question)        → that test for the lines of a page: (text) → true when it could answer the question
+//   agree(asks, a, b)      → whether two texts give the same value of a kind asked for, so that one backs the other up: the same sum in a letter and in an invoice
+// It rules a line out only when the question names its kind plainly; what it cannot tell it lets through. Pure and total: input it cannot read asks for nothing.
+const tidy = (x) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim() : '');
+const COUNT = 'one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million';
+const EACH = `(?:${COUNT})(?:[ -](?:${COUNT}))?`, DIGITS = '\\d[\\d,]*(?:\\.\\d+)?', NUM = `(?:${DIGITS}|${EACH}|half|an?)`;
+const UNIT = '(?:seconds?|minutes?|hours?|days?|nights?|weeks?|fortnights?|months?|quarters?|years?|terms?)';
+const MONTH = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
+const DAY = '(?:mon|tues|wednes|thurs|fri|satur|sun)days?', DATED = `\\b\\d{1,2}(?:st|nd|rd|th)?\\s+(?:of\\s+)?${MONTH}\\b`;
+const any = (...forms) => new RegExp(forms.join('|'), 'i');
+
+const VALUE = Object.freeze({
+  money: any('[£$€]\\s?\\d', '\\b\\d[\\d,]*\\.\\d\\d\\b', `\\b${NUM}\\s+(?:pounds|pence|euros|dollars)\\b`, '\\bfree\\b', '\\bno (?:extra |further |additional )?(?:charge|cost|fee)\\b', '\\bat cost\\b', '\\bnil\\b'),
+  share: any('\\d\\s?%', '\\bper ?cent\\b', '\\bhal(?:f|ves)\\b', '\\bthirds?\\b', '\\bquarters? of\\b', '\\bequal(?:ly)?\\b', '\\bfair proportion\\b', '\\bin full\\b', '\\ball of\\b'),
+  span: any(`\\b${NUM}[\\s-]+(?:\\w+[\\s-]+)?${UNIT}\\b`, '\\b(?:hourly|daily|nightly|weekly|fortnightly|monthly|quarterly|annual(?:ly)?|yearly)\\b', `\\b(?:every|each|per)\\s+(?:\\w+\\s+){0,2}(?:${UNIT}|${DAY}|spring|summer|autumn|winter)\\b`, '\\b(?:once|twice)\\b', '\\bimmediately\\b', '\\b(?:at once|straight ?away|right away|forthwith|promptly|without delay|as soon as|overnight|indefinitely|permanently|until|for life)\\b', `\\b(?:same|next|following)\\s+(?:\\w+\\s+)?day\\b`, '\\bby (?:the end|close) of\\b'),
+  date: any('\\b\\d{4}-\\d\\d-\\d\\d\\b', '\\b\\d{1,2}[/.]\\d{1,2}[/.]\\d{2,4}\\b', DATED, `\\b${MONTH}\\s+\\d{1,4}\\b`, `\\b${DAY}\\b`, '\\b(?:19|20)\\d\\d\\b', '\\b(?:spring|summer|autumn|winter|christmas|easter)\\b', '\\banniversary\\b', `\\b(?:in|by|from|until|since|to|of|each|every|and|between|late|early|mid|next|last)[\\s-]${MONTH}\\b`, '\\bthe (?:first|second|third|last|\\w+th) (?:of|day|working|week)\\b', '\\b(?:today|tomorrow|yesterday)\\b'),
+  clock: any('\\b\\d{1,2}[.:]\\d\\d\\b', '\\b\\d{1,2}\\s?(?:am|pm)\\b', '\\b(?:noon|midday|midnight)\\b', "\\bo['’]clock\\b"),
+  when: any('\\b(?:when|once|after|before|upon|on|if|until|during|within|while|as|by|at|not)\\b'),
+  number: any(`\\b${NUM}\\b`, '\\b(?:none|no|nobody|both|pair|dozen|single|each|zero|nil)\\b'),
+  figure: any('\\d', `\\b(?:${COUNT}|half|third|quarter|zero|nil|none|no|unlimited|double|twice)\\b`),
+  code: /\d/,
+});
+// the same kinds, where the value is exact enough for two lines to be held against each other: "£250,000" is, "at cost" is not
+const EXACT = { money: `[£$€]\\s?${DIGITS}`, share: `${DIGITS}\\s?(?:%|per ?cent)`, span: `\\b(?:${DIGITS}|${EACH})[\\s-]+(?:\\w+[\\s-]+)?${UNIT}\\b`, date: `${DATED}(?:\\s+\\d{4})?|\\b\\d{4}-\\d\\d-\\d\\d\\b`, clock: '\\b\\d{1,2}[.:]\\d\\d\\b', number: `\\b(?:${DIGITS}|${EACH})\\b`, figure: DIGITS, code: '\\b[A-Z\\d][A-Z\\d/-]*\\d\\b' };
+
+// how a question says what it wants. The first that fits is taken; a kind is any one of those listed with it
+const HOW = [
+  [/^how much (?:notice|time|warning|longer)\b|^how (?:long|soon|quick(?:ly)?|fast|often|frequent(?:ly)?|regular(?:ly)?|promptly|late|early)\b/i, ['span', 'date', 'clock'], 'a length of time'],
+  [/^how many\b/i, ['number'], 'a number'],
+  [/^how much\b/i, ['money', 'share', 'figure'], 'an amount'],
+  [/^how (?:large|big|small|high|low|tall|wide|deep|heavy|far|close|near|old|hot|cold|powerful|thick|strong)\b/i, ['figure'], 'a figure'],
+];
+const LENGTH = [['span', 'date', 'clock'], 'a length of time'], AMOUNT = [['money', 'share', 'figure'], 'an amount'], FIGURE = [['figure', 'share', 'money'], 'a figure'], DATE = [['date', 'span'], 'a date'], CLOCK = [['clock', 'span', 'date'], 'a time of day'];
+const NOUNS = new Map([
+  [LENGTH, 'period interval frequency duration timescale timeframe turnaround'], [DATE, 'date deadline'],
+  [AMOUNT, 'amount sum price cost fee charge rent deposit budget premium salary wage penalty fine arrears balance value discount refund estimate turnover excess surcharge'],
+  [[['share', 'figure'], 'a share'], 'percentage percent proportion'],
+  [FIGURE, 'length width height depth size weight distance temperature speed score rate cap ceiling maximum minimum threshold quantity total headcount'],
+  [[['code'], 'a reference'], 'ref number postcode'],
+].flatMap(([asks, words]) => words.split(' ').map((w) => [w, asks])));
+// where the noun a question is about ends: "the notice period | for", "the fee | if", "which date | was"
+const ENDS = /\b(?:of|for|under|in|on|at|per|by|to|from|with|without|after|before|between|when|if|is|are|was|were|does|do|did|has|have|had|must|may|can|could|should|will|would|shall|that|who)\b/i;
+const ASKED = /\b(?:what|which|when|who|whom|whose|where|why|how)\b/i, YES_NO = /^(?:is|are|was|were|does|do|did|has|have|had|can|could|must|may|should|will|would|shall|isn|aren|wasn|weren|doesn|don|didn|hasn|haven|hadn|couldn|mustn|shouldn|won|wouldn)\b/i;
+
+function asksFor(question) {
+  const all = tidy(question).replace(/^\W+/, ''), first = ASKED.exec(all), as = ([want, says]) => ({ want, says });
+  if (YES_NO.test(all)) return null;
+  const q = first ? all.slice(first.index) : all, word = first ? first[0].toLowerCase() : '';     // "If it is late, how much is charged?" asks how much
+  if (word === 'how') { const m = HOW.find(([form]) => form.test(q)); return m ? as(m.slice(1)) : null; }
+  if (word === 'when') return as([['date', 'span', 'clock', 'when'], 'a time']);
+  if (!['', 'what', 'which'].includes(word) || /\b(?:for|about|with|like|called|named)\W*$/i.test(q)) return null;     // "What is the deposit for?" asks for a reason, not for a sum
+  const about = q.replace(/^(?:what|which)\s+/i, '').replace(/^(?:is|are|was|were|will be)\s+/i, '').replace(/^(?:the|an?|our|their|its|his|her|my|your)\s+/i, ''), noun = tidy(about.split(ENDS)[0]).toLowerCase().replace(/[^a-z' -]/g, ' ').trim();
+  const asks = /\btime limit$/.test(noun) ? LENGTH : NOUNS.get(noun.split(/[\s-]+/).pop()) || (word === '' ? null : /^\w+ time\b/i.test(q) ? CLOCK : /^\w+ (?:day|month|year|week)\b(?! rate)/i.test(q) ? DATE : null);
+  return asks && (word !== 'which' || asks === DATE || asks === CLOCK) ? as(asks) : null;        // "Which fee was waived?" asks for its name
 }
 
+const holds = (asks, text) => !asks || asks.want.some((k) => VALUE[k].test(tidy(text)));
 
-/** baseline(prior) → the starting state { n, mean, v } from a prior { mean, sd, n } (n = how many observations the prior counts as); a bad prior starts empty */
-function baseline(prior) {
-  const p = prior && typeof prior === 'object' ? prior : {};
-  const ok = [p.mean, p.sd, p.n].every((x) => typeof x === 'number' && Number.isFinite(x) && x >= 0);
-  return ok ? { n: p.n, mean: p.mean, v: p.sd * p.sd } : { n: 0, mean: 0, v: 0 };
+const HEAD = /^From: .*\b(?:To|Date|Sent|Subject): /, ASKS_HEAD = /\b(?:who|whom|whose|when|date|day|sent|send|subject|copied|emailed|wrote|written)\b/i;     // an email's top, and what may be asked of one
+const BLANK = /\[[A-Z][a-z]+(?: [a-z]+)*\]|_{4}/;
+function could(question) {
+  const asks = asksFor(question), head = ASKS_HEAD.test(tidy(question));
+  return (text) => holds(asks, text) && !BLANK.test(text) && (head || !HEAD.test(tidy(text)));
 }
 
-/** observe(state, h, W) → the state after one more entropy h: running mean and variance over about the last W observations (exponential forgetting once n reaches W); a NaN h is ignored */
-function observe(s, h, W) {
-  if (!Number.isFinite(h)) return s;
-  const n = Math.min(s.n + 1, W), d = h - s.mean, mean = s.mean + d / n;
-  return { n, mean, v: s.v + (d * (h - mean) - s.v) / n };
-}
+const values = (asks, text) => (asks ? asks.want : []).flatMap((k) => (EXACT[k] ? tidy(text).match(new RegExp(EXACT[k], 'gi')) || [] : [])).map((v) => v.toLowerCase().replace(/[\s,]/g, ''));
+const agree = (asks, a, b) => { const mine = new Set(values(asks, a)); return values(asks, b).some((v) => mine.has(v)); };
 
-/** threshold(state, k) → baseline + k * spread */
-const threshold = (s, k) => s.mean + k * Math.sqrt(Math.max(s.v, 0));
+const _default = { VALUE, asksFor, holds, could, agree };
+return { VALUE, asksFor, holds, could, agree, default: _default };
+})();
 
-/** stream(hs, cfg) → one entry per entropy of a stream in time order: { h, thr, route }. cfg = { prior, k, W }. route: h is above the threshold of the baseline of the records
- *  BEFORE it (a NaN h — a femto that could not answer — always routes). The baseline then folds h in. Labeled or not, every record of the stream feeds the baseline; no label is read. */
-function stream(hs, cfg) {
-  const c = cfg && typeof cfg === 'object' ? cfg : {};
-  let s = baseline(c.prior);
-  const out = [];
-  for (const h of Array.isArray(hs) ? hs : []) {
-    const thr = threshold(s, c.k);
-    out.push({ h, thr, route: !(h <= thr) });
-    s = observe(s, h, c.W);
+// coordinator/other.mjs
+const M11_other = (() => {
+// other.mjs — the same thing in other words. People ask in their own words and files answer in theirs: "who looks over the accounts?" and "access is reviewed by the IT Lead". This view matches the two, first by word
+// family (capped, cap; paid, payment), then by a list of everyday words and set phrases that stand for one another at work. It only ever helps a line to be looked at: whether the line answers is for a reader to say.
+//   rootOf(word)                 → the head of its family: an irregular form to its base, the ending off, a doubled last letter made one
+//   rootsIn(texts)               → the texts, indexed by word family
+//   ideasOf(question)            → what the question asks about, one idea to a word or a set phrase: [{ own: [roots], like: Set of the roots that stand for them }]
+//   inOtherWords(index, ideas)   → [{ i, score }]: the texts that meet the ideas, best first. A word of the family counts in full, one that stands for it counts LIKE
+// The shorter list of legal families in privilege's ground.mjs is taken in with this one. Pure and total: input it cannot read meets nothing.
+const { stem, FAMILIES } = M4_ground;
+const { terms } = M3_recall;
+
+const LIKE = 0.6;
+const FULL = 1.2, LONG = 0.75;      // how soon a word said again stops counting, and how much a long line is held back: the usual two numbers of a search by words
+// one group to a line, a comma between its words; two or three words may stand for one ("sign off")
+const GROUPS = `
+pay, payment, settle, remit, hand over
+price, cost, charge, fee, rate, amount, sum, value, worth, money, figure
+spend, expense, expenditure, outlay, budget
+bill, invoice, statement
+salary, wage, pay, remuneration, earnings, payroll
+refund, reimburse, repay, pay back, money back, credit
+discount, reduction, rebate, money off, knock off, deduct, take off, taken off, deduction
+fine, penalty, deduction, forfeit
+compensation, damages, redress, payout, make up for
+deposit, bond, security, retention
+debt, arrears, owe, owed, outstanding, unpaid, overdue, shortfall, balance
+turnover, revenue, sales, income, takings
+profit, surplus, margin
+cap, limit, maximum, ceiling, most, no more than, exceed, up to, upper, on the hook
+minimum, least, at least, lowest, fewest
+increase, rise, raise, uplift, grow, go up, went up, higher
+reduce, decrease, lower, cut, drop, fall, go down
+start, begin, commence, launch, kick off, first
+end, finish, stop, cease, expire, expiry, terminate, close, run out, runs out, lapse, conclude, complete, completion, come to an end
+cancel, terminate, withdraw, call off, pull out, rescind, walk away, get out of
+extend, renew, renewal, prolong, roll over, carry on, continue, extension
+delay, late, postpone, put off, hold up, slip, behind, overdue
+suspend, hold, pause, on hold, put on hold, stop
+quick, fast, rapid, soon, prompt, swift, urgent, immediately, within
+report, notify, tell, inform, let know, alert, own up, raise, disclose, flag, advise
+notice, warning, notification, notify
+reply, respond, answer, response, get back, acknowledge
+ask, request, apply, seek, application
+approve, approval, authorise, sign off, signs off, signed off, agree, permission, consent, permit, say yes, accept, grant, go ahead
+refuse, reject, decline, turn down, say no, deny, object
+forbid, ban, prohibit, not allowed, disallow, prevent, must not
+allow, let, permit, able, entitled
+check, inspect, examine, review, audit, look over, looks over, looked over, look at, verify, test, assess, go over, monitor, inspection, examination
+decide, determine, choose, select, pick, decision
+responsible, in charge, duty, look after, looks after, accountable, owner, handle, manage
+manager, boss, head, lead, director, supervisor, chief, officer
+person, somebody, someone, people, individual, anyone
+staff, employee, worker, operative, colleague, team, personnel, workforce, crew
+recruit, hire, appoint, take on, takes on, taken on, employ, vacancy, recruitment, appointment
+dismiss, sack, let go, redundant, redundancy, lay off, dismissal
+resign, quit, leave, departure, leaver, resignation
+holiday, leave, time off, vacation, absence, away
+sick, ill, illness, sickness, unwell, absence
+train, training, course, teach, instruct, induction, refresher
+qualified, certificate, qualification, certified, accredited, accreditation, licence
+experience, track record, background, history
+supplier, vendor, provider, contractor, subcontractor, firm, company, business, agency
+customer, client, buyer, purchaser
+tenant, occupier, lessee, renter, leaseholder
+landlord, lessor, freeholder, owner
+guarantor, backer, surety, guarantee
+lease, tenancy, letting, rent
+premises, building, property, unit, site, place
+repair, fix, mend, maintain, maintenance, upkeep, put right, remedy, make good, patch up, patch, patching
+replace, swap, substitute, exchange, replacement
+damage, fault, defect, break, broken, failure, fail, go wrong, went wrong
+mistake, error, wrong, incorrect, slip
+accident, incident, injury, hurt, injure, harm
+first aid, first aider, hurt, injury, medical
+fire, burn, blaze, burn down, burns down
+evacuate, evacuation, everyone out, get out, drill
+flood, leak, water, burst, ingress
+outage, power cut, electricity, power, battery, downtime
+backup, back up, copy, restore, recover, recovery
+password, passphrase, credential, login, log in, sign in, access, account, authentication
+key, fob, door, entry, entrance, access, gate, lock
+visitor, guest, caller
+laptop, device, computer, machine, gadget, equipment, hardware, kit
+software, system, application, app, program, platform, tool
+data, information, record, detail
+breach, compromise, hack, attack, leak
+delete, erase, destroy, wipe, get rid, dispose, shred, disposal, throw away, destruction, deletion
+store, keep, hold, retain, retention, archive, save, storage
+transfer, move, hand over, pass, relocate, switch
+deliver, delivery, send, dispatch, ship, drop off, shipment, despatch
+collect, collection, pick up, fetch
+order, buy, purchase, procure, acquire, procurement
+sell, sale, dispose
+stock, inventory, supplies, consumable, goods, material
+complaint, grievance, unhappy, dissatisfied, complain
+dispute, disagreement, argument, row, claim, quarrel, conflict, contest, contested
+court, tribunal, judge, proceedings, legal action, sue, litigation, issue
+mediate, mediation, mediator, go-between, go between, arbitrate, arbitration, adjudication, neutral
+lawyer, solicitor, barrister, counsel, legal
+expert, specialist, surveyor, engineer, consultant, adviser, professional
+contract, agreement, deal, arrangement, deed
+change, variation, amend, alter, alteration, vary, update, modify, revise, amendment, revision
+clause, term, condition, provision, rule
+must, have to, required, obliged, need, mandatory, compulsory, requirement
+insurance, cover, insurer, policy, insured, indemnity, underwriter
+risk, hazard, danger, threat, dangerous
+protect, protection, safe, safety, secure, protective
+uniform, clothing, wear, workwear, clothes
+noise, noisy, loud, sound
+clean, wash, hygiene, disinfect, sterilise, cleaning
+waste, rubbish, refuse, litter, recycling, trash
+vehicle, van, car, lorry, fleet, truck
+travel, journey, trip, transport, mileage
+meeting, get together, appointment, meet
+visit, attend, come, attendance
+telephone, phone, call, ring
+email, message, write, letter, post, mail
+document, paper, paperwork, form, file
+sign, signature, execute, countersign
+witness, statement, testimony, evidence, proof, prove
+will, testament, estate, probate
+legacy, bequest, inherit, gift, leave, left, inheritance, bequeath
+executor, trustee, administrator, personal representative
+beneficiary, heir
+die, death, dead, deceased, pass away, passed away, late
+funeral, burial, cremation, bury
+child, children, son, daughter, kid, minor
+husband, wife, spouse, partner, married, marriage
+parent, mother, father, mum, dad
+brother, sister, sibling, nephew, niece, cousin, uncle, aunt, relative, family
+house, home, flat, dwelling, residence, address, live, property
+mortgage, loan, borrow, lend, finance
+pension, retirement, retire
+share, percentage, proportion, part, split, portion, slice, fraction
+total, altogether, overall, whole, entire, in all
+average, typical, usual, normal, standard
+estimate, quote, quotation, forecast, expect, projected
+target, goal, aim, objective
+measure, indicator, metric, score, performance, result, rating
+plan, programme, schedule, timetable, rota, calendar
+stage, phase, milestone, step
+deadline, due, latest, closing date, last date, cut-off
+annual, yearly, every year, each year, per year, a year, twelve months
+quarterly, every three months, quarter, three months
+monthly, every month, each month, a month
+weekly, every week, each week, a week
+daily, every day, each day, a day
+six months, twice a year, half-yearly, six-monthly
+night, overnight, evening, out of hours, after hours
+reason, why, because, cause, explain, explanation, ground
+purpose, aim, intend, intention
+need, want, require, necessary
+use, operate, operation, run, switch on, turn on
+turn off, switch off, shut down, isolate, close
+find, discover, detect, identify, spot, come across, found
+lose, lost, missing, mislay, misplace, mislaid, loss
+steal, theft, stolen, thief, burglary
+confidential, secret, private, privacy, sensitive
+warranty, guarantee, promise, undertake, undertaking, commit, commitment
+install, fit, put in, set up, installation, fitting
+remove, take away, strip out, clear, removal
+engineer, technician, mechanic
+doctor, nurse, medical, clinic, hospital
+school, pupil, student, teacher, education
+apprentice, trainee, junior
+temporary, temp, casual, interim, agency
+shift, overtime, extra hours, hours, working hours
+probation, trial
+handover, exit, transition, hand over
+case study, testimonial, example
+carbon, emission, environment, environmental, energy, green
+volunteer, community, charity, social value
+win, award, successful, chosen, selected
+bid, tender, offer, proposal, submission, propose
+council, authority, public body
+regulator, regulation, law, statute, act, legislation
+register, list, log
+chair, chairman, chairperson
+company, firm, business, organisation, corporation
+insolvent, bankrupt, liquidation, administration, go bust
+publish, public, announce, press
+called, name, known as, title
+number, how many, count, quantity
+reference, ref, code
+latest, newest, most recent, last, current
+previous, former, old, earlier, before, prior, past
+next, following, upcoming, future, after
+again, repeat, redo, remake, rework, second time
+free, no charge, without charge, for nothing, gratis, at no cost, free of charge, waive
+extra, additional, further, more, another
+only, sole, exclusive, just
+except, exception, exempt, excluded, apart from, unless, exclude, exemption, excluding
+include, contain, comprise, consist
+half, halves, equal, equally, split
+alone, on their own, single, sole, by themselves
+twice, double, second, two
+important, key, critical, priority, essential, main, serious, major, severe
+small, minor, little, slight, low
+large, big, high, great
+help, assist, support, helpdesk, assistance
+wait, lead time, turnaround, queue, waiting time
+submit, file, lodge, serve, provide, hand in
+absent, miss, missed, no-show
+speak, talk, discuss, discussion, conversation, say
+liable, liability, blame, fault, responsible
+spare, reserve, standby, contingency, fallback
+remote, home working, work from home, from home, homeworking
+encrypt, encryption, scramble, cipher
+subprocessor, sub-processor, third party, processor
+website, web, online, internet, site
+photo, photograph, picture, image
+map, drawing, plan, diagram
+food, meal, lunch, catering, canteen
+furniture, belongings, possessions, contents, chattels, personal effects
+jewellery, ring, necklace, watch, brooch
+savings, investments, shares, stocks, bonds, investment
+bank, building society, account
+tax, duty, levy, hmrc
+value, valuation, valued, worth, appraisal
+`.trim().split('\n').map((l) => l.split(',').map((w) => w.trim()));
+const IRREG = Object.fromEntries('bought buy|sold sell|left leave|told tell|found find|spent spend|lost lose|met meet|broke break|broken break|chose choose|chosen choose|done do|grew grow|grown grow|knew know|known know|led lead|lent lend|ran run|rose rise|risen rise|said say|saw see|seen see|shown show|spoke speak|spoken speak|stood stand|stole steal|stolen steal|taught teach|thought think|threw throw|thrown throw|went go|gone go|won win|wore wear|worn wear|people person|built build|brought bring|came come|dealt deal|drawn draw|drew draw|drove drive|driven drive|fell fall|fallen fall|felt feel|flew fly|forbidden forbid|forgot forget|forgotten forget|got get|hid hide|hidden hide|laid lay|meant mean|rang ring|sought seek|slept sleep|sprung spring|stuck stick|swore swear|sworn swear|woke wake|wound wind|withdrew withdraw|withdrawn withdraw|dying die|died die|dies die|dead die|death die|lives live|wives wife|halves half|losses lose|loss lose|proof prove|sale sell|choice choose|growth grow|weight weigh|speech speak|injury injure|injuries injure|agreed agree|supply supplier|supplied supplier'.split('|').map((x) => x.split(' ')));
+const words = (t) => (typeof t === 'string' ? t.toLowerCase().match(/[a-z0-9]+/g) : null) || [];
+
+const known = new Map();            // a word's root is worked out once, however many lines it stands in
+function rootOf(word) {
+  const w = String(word).toLowerCase(); let s = known.get(w);
+  if (s === undefined) {
+    s = stem(Object.hasOwn(IRREG, w) ? IRREG[w] : w); if (Object.hasOwn(IRREG, s)) s = stem(IRREG[s]);
+    if (s.length > 3 && /([^lsz])\1$/.test(s)) s = s.slice(0, -1);
+    if (s.length > 3 && /[iy]$/.test(s)) s = s.slice(0, -1);
+    known.set(w, s);
   }
+  return s;
+}
+
+// what each word, and each set phrase, may be said as: the roots of the single words in its groups
+const STANDS = new Map();
+for (const g of [...GROUPS, ...FAMILIES]) { const roots = g.filter((w) => words(w).length === 1).map(rootOf); for (const w of g) { const k = words(w).map(rootOf).join(' '); STANDS.set(k, new Set([...(STANDS.get(k) || []), ...roots])); } }
+const LONGEST = Math.max(...[...STANDS.keys()].map((k) => k.split(' ').length));
+
+function rootsIn(texts) {
+  const at = new Map(), long = []; let total = 0;
+  (Array.isArray(texts) ? texts : []).forEach((t, i) => {
+    const rs = terms(typeof t === 'string' ? t : '').map(rootOf), said = new Map(); long.push(rs.length); total += rs.length;
+    for (const r of rs) said.set(r, (said.get(r) || 0) + 1);
+    for (const [r, c] of said) { if (!at.has(r)) at.set(r, []); at.get(r).push([i, c]); }
+  });
+  return { n: long.length, at, long, usual: total / (long.length || 1) };
+}
+
+function ideasOf(question) {
+  const rs = words(question).map(rootOf), keep = new Set(terms(typeof question === 'string' ? question : '').map(rootOf)), out = [], used = new Set(), had = new Set();
+  // a set phrase is one idea, the longest first; then every word that is left and is worth looking for
+  for (let n = LONGEST; n > 1; n--) for (let i = 0; i + n <= rs.length; i++) { const some = rs.slice(i, i + n), k = some.join(' '); if (STANDS.has(k) && !some.some((_, j) => used.has(i + j))) { some.forEach((_, j) => used.add(i + j)); out.push({ own: some.filter((r) => keep.has(r)), like: STANDS.get(k) }); } }
+  rs.forEach((r, i) => { if (used.has(i) || !keep.has(r) || had.has(r)) return; had.add(r); out.push({ own: [r], like: STANDS.get(r) || new Set() }); });
   return out;
 }
 
-/** fixed(hs, tau) → the same shape as stream, with one constant threshold (the hardcoded rule the regulated one is measured against) */
-const fixed = (hs, tau) => (Array.isArray(hs) ? hs : []).map((h) => ({ h, thr: tau, route: !(h <= tau) }));
-return { entropy, baseline, observe, threshold, stream, fixed };
+function inOtherWords(index, ideas) {
+  const score = new Map();
+  for (const { own, like } of ideas) {
+    const best = new Map(), put = (r, weight) => { for (const [i, c] of index.at.get(r) || []) best.set(i, Math.max(best.get(i) || 0, (weight * c) / (c + FULL * (1 - LONG + (LONG * index.long[i]) / index.usual)))); };
+    for (const r of like) put(r, LIKE); for (const r of own) put(r, 1);
+    const rare = Math.log(1 + (index.n - best.size + 0.5) / (best.size + 0.5)); for (const [i, v] of best) score.set(i, (score.get(i) || 0) + rare * v);     // an idea half the lines meet says little of any one of them
+  }
+  return [...score].map(([i, s]) => ({ i, score: s })).sort((a, b) => b.score - a.score || a.i - b.i);
+}
+const _default = { LIKE, GROUPS, rootOf, rootsIn, ideasOf, inOtherWords };
+return { LIKE, GROUPS, rootOf, rootsIn, ideasOf, inOtherWords, default: _default };
 })();
 
 // coordinator/reading.mjs
@@ -879,26 +1184,31 @@ const M1_reading = (() => {
 // so whatever is quoted from it reads back on that page. A heading is carried with the lines under it, so a reader knows what "within seven days" is about, and is never glued to the sentence below it.
 //   cut(pages)                        → the lines: [{ id, topic, file, where, label, heading, text, row }]     row: what is always quoted whole: a table's row as the page has it (its text names the columns), a line from the record
 //         a page that is not open but has proved lines on the record comes as { where, kept: [[about, words]] }: those lines, each under what it was kept about
-//   openFiles(pages)                  → { units, index, vocab, aliases }
-//   nearestByWords(files, question, n) → ids, the lines that share most words with the question first
-//   look(files, question, seen)       → { pick, agree, h, order, near }     the small reader: seen = { q, meaning } when its model is open, else by words alone
-//         pick: the line it would answer with, or null; agree: words, meaning and its own rule all point at that line; h: how undecided it is between the nearest lines (0 to 1); order: what to read next
+//   openFiles(pages)                  → { units, index, vocab, aliases, families }
+//   nearestByWords(files, question, n) → ids, the lines nearest the question by its words and by other words for the same thing (other.mjs); a line that could not be the answer (kind.mjs) goes back
+//   look(files, question, seen)       → { asks, lines, read, order, near }     the small reader: seen = { q, meaning } when its model is open, else by words alone
+//         asks: the kind of answer the question asks for ('a length of time'), or null     lines: how many it weighed
+//         read: what the deeper reader should read, the likeliest first, and only lines that could be the answer: [{ id, agree, line }]     agree: how far words, meaning and the small reader's own choice all point at that line (0 to 1)
+//         order: the nearest lines whatever they hold     near: the three to show a person when nothing more is known
 //   pointAt(files, id, reading, question) → the words the deeper reader pointed at, or null when they are about somebody else
-// The arithmetic of both readers, the search and the rule the small one answers by are privilege's and the weave's, unchanged (vendor/). Nothing here writes a word.
+// The arithmetic of both readers, the search and the rule the small one chooses by are privilege's and the weave's, unchanged (vendor/). Nothing here writes a word.
 // Pure and total: input it cannot read gives no lines, never a throw.
 const { kindOf, follows, factsOf } = M2_matter;
-const { buildIndex, search } = M3_recall;
+const { buildIndex, search, terms } = M3_recall;
 const { ground, indexText, stem, analyse } = M4_ground;
 const { normalise, vocabOf } = M5_asked;
 const { rank } = M6_meaning;
 const { answerFrom, pickSentence, quoteAt } = M8_answer;
 const { aliasesOf, askedParty } = M9_party;
-const { entropy } = M10_law;
+const { asksFor, holds, could } = M10_kind;
+const { rootOf, rootsIn, ideasOf, inOtherWords } = M11_other;
 
 const LINE = 600;      // a longer paragraph is cut at a sentence: the deeper reader takes about a second for every 100 of these characters
 const FORM = 300;      // a run of fields ("Date: …", "Prepared by: …") is one line up to here
 const NEAR = 8;        // how many of the nearest lines the small reader weighs against each other
 const SHARP = 40;      // how sharply it weighs them
+const REACH = 40;      // how far down the ranking it looks for lines that could be the answer
+const BY = Object.freeze({ other: 0.7, chosen: 0.3, unfit: 0.4, echo: 0.1 });     // with no model open: the share other words have in a line's place, what the small reader's own choice adds, and what is left to a line that could not be the answer, or that only says the question again
 const KEPT = 'on the record';
 const LONGEST = 1900;         // a row longer than the record can quote is read as text
 const isObj = (x) => x !== null && typeof x === 'object';
@@ -917,11 +1227,12 @@ const JOINS = /\b(?:a|an|and|at|by|for|from|in|is|of|on|or|than|that|the|to|with
 /** aTitle(line) → whether a line reads as a heading: a few words, a capital or a number first, no full stop, not a field, not a sum of money and not half a sentence */
 const aTitle = (t) => t.length <= 70 && t.split(' ').length <= 9 && /^[A-Z0-9“"]/.test(t) && /[A-Za-z]{2}/.test(t) && !/[.,;:!?]$/.test(t) && !/\d[.,]\d\d$/.test(t) && !JOINS.test(t) && !FIELD.test(t);
 
+const sentences = (text) => tidy(text).split(/(?<=[.;!?])\s+/);
 /** partsOf(text, max) → the text in parts of at most max characters: whole sentences where they fit, else whole words */
 function partsOf(text, max = LINE) {
   const out = []; let cur = '';
   const put = (s) => { if (cur && cur.length + 1 + s.length > max) { out.push(cur); cur = s; } else cur = cur ? `${cur} ${s}` : s; };
-  for (const s of tidy(text).split(/(?<=[.;!?])\s+/)) { if (s.length <= max) put(s); else for (const w of s.split(' ')) put(w); }
+  for (const s of sentences(text)) { if (s.length <= max) put(s); else for (const w of s.split(' ')) put(w); }
   return cur ? [...out, cur] : out;
 }
 
@@ -989,22 +1300,37 @@ function cut(pages) {
 
 function openFiles(pages) {
   const units = cut(pages);
-  return { units, index: buildIndex(units.map((u) => ({ text: indexText(u) }))), vocab: vocabOf(units), aliases: aliasesOf(factsOf(units)) };
+  return { units, index: buildIndex(units.map((u) => ({ text: indexText(u) }))), vocab: vocabOf(units), aliases: aliasesOf(factsOf(units)), families: rootsIn(units.map((u) => `${u.heading || ''} ${u.text}`)) };
 }
 
-const byWords = (files, kept, n) => search(files.index, kept.map(stem).join(' '), n).map((h) => files.units[h.i].id);
-const nearestByWords = (files, question, n) => byWords(files, normalise(question, files.vocab).kept, n);
+const shares = (hits) => new Map(hits.map((h) => [h.i, h.score / hits[0].score]));     // a line's id is its place in the files
+const byWords = ({ units, index }, kept) => shares(search(index, kept.map(stem).join(' '), units.length));
+function ranked(files, question, kept, chosen) {
+  const { units, families } = files, words = byWords(files, kept), other = shares(inOtherWords(families, ideasOf(question))), fits = could(question), asked = new Set(terms(question).map(rootOf)), echo = (u) => terms(u.text).every((t) => asked.has(rootOf(t)));
+  const at = (id) => ((1 - BY.other) * (words.get(id) || 0) + BY.other * (other.get(id) || 0) + (id === chosen ? BY.chosen : 0)) * (fits(units[id].text) ? 1 : BY.unfit) * (echo(units[id]) ? BY.echo : 1);
+  return [...new Set([...words.keys(), ...other.keys()])].map((id) => ({ id, at: at(id) })).sort((a, b) => b.at - a.at || a.id - b.id).map((x) => x.id);
+}
+const nearestByWords = (files, question, n) => ranked(files, str(question), normalise(str(question), files.vocab).kept, null).slice(0, n);
 
-const asItIs = (u, quote) => u.row || quote;     // a row is quoted whole, as the page has it: its text here has the column names put in. So is a line from the record, as it was proved
-const once = (units) => { const had = new Set(); return (id) => { const u = units[id], key = JSON.stringify([u.where, u.row]); if (!u.row || !had.has(key)) { had.add(key); return true; } return false; }; };     // a long line from the record is read in parts, and is one line
+const whole = (u, or) => (u.row ? JSON.stringify([u.where, u.row]) : or);     // a long line from the record is cut in parts, and is one line
+const once = (key) => { const had = new Set(); return (id) => { const k = key(id); if (had.has(k)) return false; had.add(k); return true; }; };
 function look(files, question, seen = null) {
-  const { q, meaning } = seen || { q: null, meaning: null }, { units, index, vocab, aliases } = files, ask = str(question), n = normalise(ask, vocab), g = ground(units, index, n.kept, ask, n.mapped);
-  const near = seen ? rank(q.kept, [...meaning].flatMap(([id, parts]) => [...parts].map(([k, vecs]) => ({ id, k, vecs })))).slice(0, NEAR) : [];
-  const words = byWords(files, n.kept, NEAR), own = answerFrom({ items: units, g, kept: n.kept, mapped: n.mapped, question: ask, q, meaning, aliases }), pick = own.refused ? null : own.source.id;
-  const top = near.length ? near[0].score : 0, weights = near.map((x) => Math.exp((x.score - top) * SHARP)), all = weights.reduce((a, b) => a + b, 0), h = entropy(weights.map((w) => w / all));
-  const order = [...new Set([pick, near.length ? near[0].id : null, words.length ? words[0] : null, ...near.map((x) => x.id), ...(near.length ? [] : words)])].filter((id) => id !== null).filter(once(units));
-  const tokens = analyse(n.kept, ask, n.mapped), said = (id) => { const u = units[id], s = pickSentence(u, { tokens, aliases, vecs: meaning && meaning.get(id), q }); return show(files, id, asItIs(u, s ? s.quote : partsOf(u.text, 200)[0])); };
-  return { pick: pick === null ? null : show(files, pick, asItIs(units[pick], own.quote)), agree: pick !== null && near.length > 0 && near[0].id === pick && words[0] === pick, h, order, near: order.slice(0, 3).map(said) };
+  const { q, meaning } = seen || { q: null, meaning: null }, { units, index, vocab, aliases } = files, ask = str(question), n = normalise(ask, vocab), g = ground(units, index, n.kept, ask, n.mapped), asks = asksFor(ask);
+  const own = answerFrom({ items: units, g, kept: n.kept, mapped: n.mapped, question: ask, q, meaning, aliases }), chosen = own.refused ? null : own.source.id, tokens = analyse(n.kept, ask, n.mapped);
+  // a line as it is shown: a row, or a line from the record, whole and as it was proved; else the sentence nearest the question, or the first that holds what was asked for when that one does not
+  const say = (id) => {
+    const u = units[id]; if (u.row) return show(files, id, u.row);
+    const s = pickSentence(u, { tokens, aliases, vecs: meaning && meaning.get(id), q }), quote = s ? s.quote : partsOf(u.text, 200)[0];
+    return show(files, id, holds(asks, quote) ? quote : sentences(u.text).find((t) => holds(asks, t)) || quote);
+  };
+  const out = (read, order, near) => ({ asks: asks && asks.says, lines: units.length, read, order, near: near.slice(0, 3).map(say) });
+  if (!seen) return out([], [], ranked(files, ask, n.kept, chosen).filter(once((id) => whole(units[id], units[id].text))));
+  const far = rank(q.kept, [...meaning].flatMap(([id, parts]) => [...parts].map(([k, vecs]) => ({ id, k, vecs })))), close = far.slice(0, NEAR), pull = close.map((x) => Math.exp((x.score - close[0].score) * SHARP)), all = pull.reduce((a, b) => a + b, 0);
+  const words = byWords(files, n.kept), meant = new Map(close.map((x, i) => [x.id, pull[i] / all])), agree = (id) => ((words.get(id) || 0) + (meant.get(id) || 0) + (id === chosen ? 1 : 0)) / 3;
+  // its own choice, the nearest by meaning, the nearest by words, then on down by meaning
+  const order = [...new Set([chosen, ...far.slice(0, 1).map((x) => x.id), ...[...words.keys()].slice(0, 1), ...far.slice(0, REACH).map((x) => x.id)])].filter((id) => id !== null).filter(once((id) => whole(units[id], id)));
+  const fits = could(ask), read = order.filter((id) => fits(units[id].text)).slice(0, NEAR);
+  return out(read.map((id) => ({ id, agree: agree(id), line: say(id) })), order.slice(0, NEAR), [...new Set([...read, ...order])]);
 }
 
 /** show(files, id, quote) → a line as an answer names it: its words, its page, and what it sits under */
@@ -1021,12 +1347,12 @@ function pointAt(files, id, reading, question) {
   return quote === null ? null : show(files, id, quote);
 }
 
-const _default = { LINE, FORM, NEAR, SHARP, KEPT, cut, partsOf, rowsOf, openFiles, nearestByWords, look, show, pointAt };
-return { LINE, FORM, NEAR, SHARP, KEPT, partsOf, rowsOf, cut, openFiles, nearestByWords, look, show, pointAt, default: _default };
+const _default = { LINE, FORM, NEAR, SHARP, REACH, BY, KEPT, cut, partsOf, rowsOf, openFiles, nearestByWords, look, show, pointAt };
+return { LINE, FORM, NEAR, SHARP, REACH, BY, KEPT, partsOf, rowsOf, cut, openFiles, nearestByWords, look, show, pointAt, default: _default };
 })();
 
 // coordinator/vendor/privilege/vendor/fifth-number/src/cd.mjs
-const M12_cd = (() => {
+const M13_cd = (() => {
 // THE NUMBER TOWER — Cayley-Dickson doubling R -> C -> H -> O -> S (sedenions), exact integer arithmetic.
 //   (a,b)(c,d) = (ac + g·d*b , da + b·c*)      conj (a,b) = (a*, -b)
 // g = -1 at every level is the standard (definite) tower; g = +1 is the split tower. `gs` carries one
@@ -1127,7 +1453,7 @@ return { LIM, STANDARD, mul, conj, add, sub, scale, norm2, isZero, zero, unit, s
 })();
 
 // coordinator/vendor/privilege/vendor/fifth-number/src/rng.mjs
-const M15_rng = (() => {
+const M16_rng = (() => {
 // Deterministic PRNG (mulberry32). No clock, no Math.random: same seed => same stream, every run.
 function rng(seed) {
   let a = Number.isFinite(seed) ? seed >>> 0 : 0;
@@ -1143,7 +1469,7 @@ return { rng };
 })();
 
 // coordinator/vendor/privilege/vendor/fifth-number/src/rat.mjs
-const M16_rat = (() => {
+const M17_rat = (() => {
 // Exact integer linear algebra (BigInt, no floats): rank and nullspace of an integer matrix by
 // fraction-free Gauss-Jordan. Used to count the dimension of a zero-divisor's annihilator EXACTLY.
 
@@ -1245,13 +1571,13 @@ return { rank, nullspace, projectorOnto };
 })();
 
 // coordinator/vendor/privilege/vendor/fifth-number/src/zerodiv.mjs
-const M14_zerodiv = (() => {
+const M15_zerodiv = (() => {
 // WHAT EACH RUNG LOSES — property taxes of the tower, exhibited by computation (never asserted):
 //   C loses order · H loses commutativity · O loses associativity · S loses division (zero-divisors),
 // and norm-multiplicativity |ab|^2 = |a|^2|b|^2 (a composition algebra) holds through O and BREAKS at S.
-const cd = M12_cd;
-const { rng } = M15_rng;
-const { nullspace } = M16_rat;
+const cd = M13_cd;
+const { rng } = M16_rng;
+const { nullspace } = M17_rat;
 
 const okDim = (n) => cd.zero(n) !== null;
 
@@ -1366,7 +1692,7 @@ return { basisTable, mulTerms, twoTerm, zeroProducts, familyStats, noncommutativ
 })();
 
 // coordinator/vendor/privilege/vendor/fifth-number/src/value.mjs
-const M17_value = (() => {
+const M18_value = (() => {
 // THE DECIDABLE VALUE — the 5th number as an estate datatype.
 //
 // A value is two independent channels, LIT and SHADOW, carried by two idempotents of the split algebra:
@@ -1380,7 +1706,7 @@ const M17_value = (() => {
 // Bridge to the tower (core 1): (p + q j) <-> (l, s) = (p+q, p-q) is the same product as cd.mul with g = +1 on
 // [p,q]. The 16-D lift splits the sedenion tower at its top rung (gs = [+1,-1,-1,-1]) so e1,e2 are real
 // operators on all of S.  Estate targets: konomi-slm's ABSTAIN verdict and the Muzzle's home/husk projectors.
-const cd = M12_cd;
+const cd = M13_cd;
 
 const SPLIT_TOP = [1, -1, -1, -1];
 
@@ -1480,15 +1806,15 @@ return { SPLIT_TOP, dv, isDv, E1, J, add, sub, mul, neg, inv, eq, fromSplit, toS
 })();
 
 // coordinator/vendor/privilege/vendor/fifth-number/src/seam.mjs
-const M13_seam = (() => {
+const M14_seam = (() => {
 // THE SEAM AS A PROJECTOR (round 2). The 4-D annihilator of a definite-sedenion zero-divisor a is a real subspace;
 // its ORTHOGONAL projector P is exact (rational, BigInt) with P^2 = P and P^T = P. Then
 //     shadow(x) = P x          lit(x) = (I - P) x          a * x = a * lit(x)     (the shadow is invisible to a)
 // so "a answers on x" is an algebraic fact about x's components, not a score: x ABSTAINS iff lit(x) = 0 iff a*x = 0.
-const cd = M12_cd;
-const { annihilator } = M14_zerodiv;
-const { projectorOnto } = M16_rat;
-const { dv } = M17_value;
+const cd = M13_cd;
+const { annihilator } = M15_zerodiv;
+const { projectorOnto } = M17_rat;
+const { dv } = M18_value;
 
 // the exact projector onto Ann(a) in R^n: { num, den, rank } or null
 function shadowProjector(a, g) {
@@ -1557,7 +1883,7 @@ return { shadowProjector, split, gateVerdict, leftMatrix, isSymmetric, splitOper
 })();
 
 // coordinator/vendor/privilege/src/verify.mjs
-const M11_verify = (() => {
+const M12_verify = (() => {
 // verify.mjs — the reader that decides whether a clause answers a question. Likeness cannot decide it: a clause about paying the deposit looks like a question about getting it back, and does not answer it.
 // So a small model trained for this one judgement reads the question and the clause TOGETHER, and hands back 16 numbers for the pair and, for every piece of the clause, how likely an answer starts or ends
 // there. This file is what goes into that model and what its numbers mean. There are three verdicts, and no fourth:
@@ -1574,9 +1900,9 @@ const M11_verify = (() => {
 //   readClause({ ... })            one question put to one clause → { id, verdict, score, doubt, x, y, from, to }
 //   readAll({ ... })               one question put to several clauses → Map id → reading
 // Pure and total: hostile input never throws; a reading that is not 16 numbers is an abstain.
-const { mul, sparse } = M12_cd;
-const { shadowProjector, toValue } = M13_seam;
-const { slmVerdict } = M17_value;
+const { mul, sparse } = M13_cd;
+const { shadowProjector, toValue } = M14_seam;
+const { slmVerdict } = M18_value;
 const { docsOf } = M6_meaning;
 
 const CLS = 101, SEP = 102, Q_MAX = 64, P_MAX = 384, HEAD_MAX = 96, SPAN_MAX = 40, CAP = 100000;
@@ -1668,7 +1994,7 @@ const MODELS = {"v":"coordinator-models/1","cache":"privilege-models-r4","vocab"
 //   read { question, id }    → { verdict, score, line }            the deeper reader on one line
 const { openFiles, nearestByWords, look, pointAt } = M1_reading;
 const { docsOf, encodeDocs, encodeQuery } = M6_meaning;
-const { readClause } = M11_verify;
+const { readClause } = M12_verify;
 const { makeTokenizer } = M7_wordpiece;
 
 // models: /*MODELS*/ — the list is put in by the build
