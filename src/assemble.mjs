@@ -26,7 +26,8 @@ export const GATES = [
   ['page', 'The house ship gate'],
 ];
 export const PRODUCT_ENTRY = 'product/boot.mjs';
-export const PRODUCT_TEXT = ['vendor/witness/witness.mjs', 'vendor/VENDOR.json', 'src/loader.mjs'];
+export const READERS = 'vendor/store/coordinator/readers.js';     // carried as text: a product starts it as a thread of its own
+export const PRODUCT_TEXT = ['vendor/witness/witness.mjs', 'vendor/VENDOR.json', 'src/loader.mjs', READERS];
 
 export function productCubes(files) {
   const keys = new Set([...order(files, [PRODUCT_ENTRY]), ...order(files, Object.values(ENGINE)), ...PRODUCT_TEXT]);
@@ -133,4 +134,4 @@ export async function assemble(opts) {
   return { ok: true, gates, refusals: [], mint, product, receipt, sha256: sha, uses: uniq(cubeHashes.map((c) => c.path)) };
 }
 
-export default { GATES, PRODUCT_ENTRY, PRODUCT_TEXT, PAGE_CHECKS, statusOf, productCubes, pageChecks, assemble };
+export default { GATES, PRODUCT_ENTRY, READERS, PRODUCT_TEXT, PAGE_CHECKS, statusOf, productCubes, pageChecks, assemble };

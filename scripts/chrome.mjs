@@ -13,7 +13,8 @@ export async function chrome({ width = 1280, height = 900, profile = null, dead 
   if (existsSync(file)) unlinkSync(file);
   const flags = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${dir}`, '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--disable-background-networking', `--window-size=${width},${height}`, ...(dead ? ['--host-resolver-rules=MAP * ~NOTFOUND'] : []), ...(process.env.CI ? ['--no-sandbox', '--enable-unsafe-swiftshader'] : [])];   // a hosted runner has neither user namespaces nor a graphics card
   const p = spawn(PATHS.find(existsSync), [...flags, 'about:blank'], { stdio: 'ignore' });
-  for (let i = 0; i < 150 && !(existsSync(file) && readFileSync(file, 'utf8').includes('\n')); i++) await sleep(100);
+  for (let i = 0; i < 600 && !(existsSync(file) && readFileSync(file, 'utf8').includes('\n')); i++) await sleep(100);     // the first start on a cold hosted machine has taken more than fifteen seconds
+  if (!existsSync(file)) { p.kill(); throw new Error('Chrome did not start within a minute'); }
   const port = readFileSync(file, 'utf8').split('\n')[0], tabs = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json(), ws = new WebSocket(tabs.find((t) => t.type === 'page').webSocketDebuggerUrl);
   await new Promise((r, j) => { ws.onopen = r; ws.onerror = j; });
   let id = 0; const pend = new Map(), waits = [], requests = [], problems = [], who = new Map();

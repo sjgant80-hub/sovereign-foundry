@@ -30,7 +30,7 @@ test('the product page carries both credits, its law, its gate and its cubes', (
 
 test('the page keeps what was proved only when asked, and says where', () => {
   const html = body(made.product.files['index.html']);
-  assert.match(html, /<h4>Keep what you proved<\/h4>\n<p class="note">One record for each kitchen, in this browser, shared by every tool on this site\. Saved only when you press Save\.<\/p>\n<div id="record"><\/div>/);
+  assert.match(html, /<h4>Ask the files, and keep what you proved<\/h4>\n<p class="note">One record for each kitchen, in this browser, shared by every tool on this site\. Saved only when you press Save or Keep\.<\/p>\n<div id="record"><\/div>/);
   assert.match(html, /until you delete it/);
   assert.doesNotMatch(html, /no database/);
   assert.match(html, /<b>Keep<\/b><span>the record: [^<]*<\/span> <a class="tag off" href="https:\/\/github\.com\/sjgant80-hub\/assertion-store">/);

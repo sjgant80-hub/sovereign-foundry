@@ -128,7 +128,7 @@ test('the page gate wants both credits twice, a way in and a way out', () => {
 
 test('a product carries every cube its page runs, or says which is missing', () => {
   const cubes = productCubes(f);
-  for (const p of ['product/boot.mjs', 'product/flow.mjs', 'product/rerun.mjs', 'src/docs.mjs', 'vendor/workbench/src/ingest.mjs', 'vendor/VENDOR.json', 'src/loader.mjs', 'vendor/store/record/panel.mjs', 'vendor/store/record/record.mjs', 'vendor/store/page/nodecrypto.mjs']) assert.ok(cubes[p], `${p} is not carried`);
+  for (const p of ['product/boot.mjs', 'product/flow.mjs', 'product/rerun.mjs', 'src/docs.mjs', 'vendor/workbench/src/ingest.mjs', 'vendor/VENDOR.json', 'src/loader.mjs', 'vendor/store/record/panel.mjs', 'vendor/store/record/record.mjs', 'vendor/store/coordinator/box.mjs', 'vendor/store/coordinator/ladder.mjs', 'vendor/store/coordinator/readers.js', 'vendor/store/page/nodecrypto.mjs']) assert.ok(cubes[p], `${p} is not carried`);
   assert.deepEqual(Object.keys(cubes), Object.keys(cubes).slice().sort());
   const { 'vendor/VENDOR.json': pins, ...without } = f;
   assert.throws(() => productCubes(without), /the product needs vendor\/VENDOR\.json/);

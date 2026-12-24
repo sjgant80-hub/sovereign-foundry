@@ -10,6 +10,8 @@
 //   ask(book, question)       → { words, found, waiting }             found: proved lines that hold every word asked for
 //   recheck(book, pages)      → { book, same, changed, absent }       pages: [{ where, text }] as they read now
 //   forget(book, sha256), tally(book), placeOf(entry)
+//   WAITS                     how a line reads when it holds a question left for a person (coordinator/ladder.mjs writes them): it is on the record,
+//                             it is counted apart, and reading back on its page does not make it an answer
 //   settle(box, names, books, unnamed) → whose record is open, now that these companies' files are in hand      box: { from, name, typedFor }
 //   named(name, from, names)  → the box after a person typed a name
 //   exportBook(book)          → the book as a file
@@ -21,6 +23,8 @@ import { witness, cite, whole, canon, sha } from '../vendor/seam/crossing.mjs';
 
 export const BOOK = 'proved-record/1';
 export const LIMIT = Object.freeze({ entries: 5000, owner: 120, file: 20000000, word: 2000 });   // word: as long as the longest quote the seam takes
+export const WAITS = 'waits for a person';
+const waits = (e) => e.claim.p.startsWith(WAITS);
 const SMALL = new Set('the and for are was were has have had does did done what which who whom whose when where why how that this these those with from into about your our their its any all can could should would will may might not but'.split(' '));
 
 const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -100,7 +104,7 @@ export function recheck(book, pages) {
     if (!now.has(where)) { absent++; return e; }
     const ok = readBack(e, now.get(where).text).ok;
     if (ok) same++; else changed++;
-    return { ...e, status: ok ? 'retained' : 'outstanding' };
+    return { ...e, status: ok && !waits(e) ? 'retained' : 'outstanding' };
   });
   return { book: { ...b, entries }, same, changed, absent };
 }
@@ -111,10 +115,10 @@ export function forget(book, sha256) {
 }
 
 export function tally(book) {
-  const out = { total: 0, retained: 0, waiting: 0, products: {} };
+  const out = { total: 0, retained: 0, waiting: 0, asked: 0, products: {} };     // waiting: to be checked against the files; asked: questions left for a person
   for (const e of bookOf(book).entries) {
     const { product } = placeOf(e);
-    out.total++; out[e.status === 'retained' ? 'retained' : 'waiting']++;
+    out.total++; out[e.status === 'retained' ? 'retained' : waits(e) ? 'asked' : 'waiting']++;
     out.products[product] = (Object.hasOwn(out.products, product) ? out.products[product] : 0) + 1;
   }
   return out;
@@ -151,4 +155,4 @@ export function importBook(text) {
   return { ok: true, book: { ...newBook(f.owner), entries: f.entries.map((e) => crossIn(e, 'cousins').record) } };
 }
 
-export default { BOOK, LIMIT, prove, readBack, placeOf, ownerKey, newBook, add, wordsOf, ask, recheck, forget, tally, settle, named, exportBook, importBook };
+export default { BOOK, LIMIT, WAITS, prove, readBack, placeOf, ownerKey, newBook, add, wordsOf, ask, recheck, forget, tally, settle, named, exportBook, importBook };

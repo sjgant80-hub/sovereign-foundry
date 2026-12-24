@@ -14,7 +14,7 @@ import { mountRecord } from '../vendor/store/record/panel.mjs';
 export const MAX_BIDS = 6;
 const tick = () => new Promise((r) => setTimeout(r, 0));
 
-export function mountConsole({ document: d, data }) {
+export function mountConsole({ document: d, data, readers }) {
   const { spec, set, mint } = data;
   const $ = (id) => d.getElementById(id);
   const el = (tag, attrs = {}, ...kids) => {
@@ -48,6 +48,7 @@ export function mountConsole({ document: d, data }) {
     owner: () => loaded().map((b) => b.name),
     lines: (from) => provedLines({ bids: loaded(), decisions, product: spec.name, from }),
     pages: (from) => loadedPages(loaded(), from),
+    readers: { start: readers },
   });
 
   // ---------- the suppliers and their files ----------

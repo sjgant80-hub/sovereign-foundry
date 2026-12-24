@@ -1,7 +1,7 @@
 // panel.mjs — the record on the page: save what this run proved, look it up later, check it against the files, take it
 // away or delete it. Every product mounts this same panel, so one record holds what all of them proved. The rules are in
 // record.mjs and the saving is in shelf.mjs; this file is the buttons.
-//   mountRecord({ el, product, lines, pages, owner, empty })  → { refresh, fresh }   refresh after anything changes; fresh when the
+//   mountRecord({ el, product, lines, pages, owner, empty, readers })  → { refresh, fresh, record }   refresh after anything changes; fresh when the
 //              files of another matter are loaded and nobody has named it: the name typed for the last one is dropped
 //     el       the empty element the panel fills
 //     product  the name each saved line carries
@@ -15,12 +15,17 @@
 //              reader's text of the same page
 //     empty()  optional: what to say when files are in hand and pages() has none to give. For a tool that reads files only
 //              when it runs, that is what to do first
+//     readers  optional: { start, base, request } for coordinator/desk.mjs. With it the panel asks the files questions too (coordinator/box.mjs):
+//              the record first, then a small reader, a deeper one, then a person. When a question may not be put to every page in hand (a
+//              privileged document), readers.pages(from) gives those it may, and readers.apart() says what is left out, or ''
+//     record   what coordinator/box.mjs cards() needs of the record that is open, for a product with a question box of its own
 // Nothing is saved until Save is pressed, and nothing leaves the browser.
 import R from './record.mjs';
 import { shelf } from './shelf.mjs';
+import { mountAsk } from '../coordinator/box.mjs';
+import { lineSays, esc, count as n, CSS as ASK } from '../coordinator/cards.mjs';
+import { MEASURED } from '../coordinator/measured.mjs';
 
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const n = (k, one, many = one + 's') => `${k} ${k === 1 ? one : many}`;
 const SHOWN = 50;
 const CSS = `
 .rec-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;margin:.7rem 0}
@@ -32,23 +37,24 @@ const CSS = `
 .rec-line.wait{border-left-color:var(--gold)}
 .rec-line blockquote{margin:0 0 .4rem;font:1rem/1.5 var(--sans);color:var(--ink)}
 .rec-line p{margin:.15rem 0;font:.85rem/1.45 var(--sans);color:var(--muted);overflow-wrap:anywhere}
-.rec-line button{font:600 .8rem/1 var(--sans);color:var(--muted);background:none;border:0;padding:.5rem 0;cursor:pointer;text-decoration:underline}
+.rec-line button:not(.btn){font:600 .8rem/1 var(--sans);color:var(--muted);background:none;border:0;padding:.5rem 0;cursor:pointer;text-decoration:underline}
 .rec-row .btn{max-width:100%;white-space:normal}
-.rec-say{min-height:1.4em}`;
+.rec-say{min-height:1.4em}${ASK}`;
 
 const CHECKING = '<span class="dim">Checking against the files…</span>';
 const KEPT = 'This browser has agreed to keep this record. Clearing its site data still deletes it.';
 const LOOSE = 'Download a copy. This browser has not agreed to keep the record, so it can clear it by itself.';
 
-export function mountRecord({ el, product, lines, pages, owner, empty }) {
-  if (!el) return { refresh() {}, fresh() {} };
+export function mountRecord({ el, product, lines, pages, owner, empty, readers }) {
+  if (!el) return { refresh() {}, fresh() {}, record: null };
   el.innerHTML = `<style>${CSS}</style>
     <div class="rec-row"><label id="rec-several" hidden>Whose lines?<select id="rec-from"></select></label>
       <label>Whose record?<input type="text" id="rec-owner" list="rec-owners" placeholder="client, matter or company" autocomplete="off"></label><datalist id="rec-owners"></datalist>
       <button class="btn primary" id="rec-save" type="button" disabled>Save the proved lines</button></div>
     <p class="rec-say" id="rec-say" role="status" aria-live="polite"></p>
+    <div id="rec-files"></div>
     <div id="rec-have" hidden>
-      <div class="rec-row"><label>Look something up<input type="text" id="rec-q" placeholder="for example: backup restored" autocomplete="off"></label>
+      <div class="rec-row"><label>Look up words on this record<input type="text" id="rec-q" placeholder="for example: backup restored" autocomplete="off"></label>
         <button class="btn ghost" id="rec-ask" type="button">Look it up</button></div>
       <div id="rec-out"></div>
       <p class="hint" id="rec-kept"></p>
@@ -68,12 +74,15 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
   const unread = () => (empty && empty()) || '';
   const unnamed = () => names().length === 0 && (unread() !== '' || lines('').length > 0 || pages('').length > 0);
   const from = () => box.from;
-  const quoted = (words) => words.slice(0, 8).map((w) => `“${esc(w.length > 40 ? `${w.slice(0, 40)}…` : w)}”`).join(' and ') + (words.length > 8 ? ` and ${words.length - 8} more words` : '');
+  const quoted = (words) => words.slice(0, 8).map((w) => `“${esc(w.length > 40 ? `${w.slice(0, 40)}…` : w)}”`).join(' and ') + (words.length > 8 ? ` and ${n(words.length - 8, 'more word')}` : '');
   // a run can cite one line twice; it is offered, counted and saved once
   const offer = () => [...new Map(lines(from()).map((l) => [JSON.stringify([l.about, l.says, l.quote, l.where]), l])).values()];
   const blank = () => { $('rec-owner').value = ''; $('rec-save').disabled = true; };   // at once, so nothing can be saved under the last name while the next is looked for
   const holds = async () => { $('rec-kept').textContent = (await shelf.kept()) ? KEPT : LOOSE; };   // true of every record here at once, so a late answer is never about the wrong one
   let asked = false, sure = null, turn = 0;   // sure: the record whose deletion was asked for once
+  const record = { key, owner: () => $('rec-owner').value.trim(), get: async () => (key() ? shelf.get(key()) : null), change: shelf.change, keep: () => { shelf.keep().then(holds); }, needName: () => $('rec-owner').focus(), changed: () => refresh() };
+  const inHand = () => { const p = pages(from()); return typeof p.then === 'function' || p.length > 0; };
+  const files = readers ? mountAsk({ el: $('rec-files'), product, readers, record, measured: MEASURED, pages: async () => (readers.pages ?? pages)(from()), open: async () => pages(from()), apart: readers.apart, todo: () => unread() || (readers.apart && readers.apart()) || 'Load the files, then ask again.' }) : { show() {}, clear() {} };
 
   // Two looks at the shelf can overlap when files change quickly, and the older one may come back last: only the newest is ever shown. In the same
   // way, whatever a button does is for the record that was open when it was pressed, and says nothing over another one.
@@ -94,10 +103,11 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
       save.disabled = offered === 0 || key() === '';
       save.textContent = offered ? `Save ${n(offered, 'proved line')}` : 'Save the proved lines';
       const book = key() ? await shelf.get(key()) : null, t = R.tally(book); if (mine !== turn) return;
+      files.show({ files: inHand(), book });
       $('rec-have').hidden = t.total === 0; holds();
       sure = null; $('rec-drop').textContent = 'Delete this record';
-      if (!asked) { $('rec-out').innerHTML = t.total ? `<p class="hint">${n(t.total, 'line')} on record for ${esc(book.owner)}: ${Object.entries(t.products).map(([p, k]) => `${k} from ${esc(p)}`).join(', ')}${t.waiting ? `. ${n(t.waiting, 'line')} waiting to be checked against the files` : ''}.</p>` : ''; }
-    } catch (e) { if (mine === turn) $('rec-say').innerHTML = `<span class="dim">${esc(shut(e))}</span>`; }   // nobody has pressed anything yet, so it is a note, not a failure
+      if (!asked) { $('rec-out').innerHTML = t.total ? `<p class="hint">${n(t.total, 'line')} on record for ${esc(book.owner)}: ${Object.entries(t.products).map(([p, k]) => `${k} from ${esc(p)}`).join(', ')}${t.waiting ? `. ${n(t.waiting, 'line')} waiting to be checked against the files` : ''}${t.asked ? `. ${n(t.asked, 'question')} left for a person` : ''}.</p>` : ''; }
+    } catch (e) { if (mine === turn) { files.show({ files: inHand(), book: null }); $('rec-say').innerHTML = `<span class="dim">${esc(shut(e))}</span>`; } }   // nobody has pressed anything yet, so it is a note, not a failure
   }
 
   const save = run(async () => {
@@ -111,8 +121,8 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
   });
 
   const card = (e) => {
-    const p = R.placeOf(e), waits = e.status !== 'retained';
-    return `<div class="rec-line${waits ? ' wait' : ''}"><blockquote>${esc(e.claim.o)}</blockquote><p>${esc(e.claim.s)} ${esc(e.claim.p)}</p><p>${esc(p.where)} · read by ${esc(p.product)}</p>${waits ? `<p><b>${e.status === 'outstanding' ? 'Its page has changed since it was saved, so it is not an answer.' : 'It came from a file and has not been checked against its page here yet.'}</b></p>` : ''}<button type="button" data-forget="${esc(e.sha256)}">Remove this line</button></div>`;
+    const p = R.placeOf(e), own = lineSays(e), waits = e.status !== 'retained' && !e.claim.p.startsWith(R.WAITS);
+    return `<div class="rec-line${waits ? ' wait' : ''}"><blockquote>${esc(e.claim.o)}</blockquote><p>${own || `${esc(e.claim.s)} ${esc(e.claim.p)}`}</p><p>${esc(p.where)} · read by ${esc(p.product)}</p>${waits ? `<p><b>${e.status === 'outstanding' ? 'Its page has changed since it was saved, so it is not an answer.' : 'It came from a file and has not been checked against its page here yet.'}</b></p>` : ''}<button type="button" data-forget="${esc(e.sha256)}">Remove this line</button></div>`;
   };
   const look = run(async () => {
     const at = key(), book = await shelf.get(at); if (key() !== at) return;
@@ -162,7 +172,7 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
   });
 
   $('rec-owner').addEventListener('input', () => { box = R.named($('rec-owner').value, from(), names()); asked = false; say(''); refresh(); });
-  $('rec-from').addEventListener('change', () => { box = { from: $('rec-from').value, name: '', typedFor: null }; asked = false; say(''); blank(); refresh(); });
+  $('rec-from').addEventListener('change', () => { box = { from: $('rec-from').value, name: '', typedFor: null }; asked = false; say(''); files.clear(); blank(); refresh(); });
   $('rec-save').addEventListener('click', save);
   $('rec-ask').addEventListener('click', look);
   $('rec-q').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); look(); } });
@@ -178,6 +188,6 @@ export function mountRecord({ el, product, lines, pages, owner, empty }) {
   }));
   addEventListener('focus', refresh);   // another tool, in another tab, may have saved to the same record meanwhile
   holds(); refresh();   // said before the record is shown, so no button moves as it is being pressed
-  return { refresh, fresh() { box = { ...box, typedFor: null, name: '' }; asked = false; say(''); blank(); return refresh(); } };
+  return { refresh, record, fresh() { box = { ...box, typedFor: null, name: '' }; asked = false; say(''); files.clear(); blank(); return refresh(); } };
 }
 export default mountRecord;
