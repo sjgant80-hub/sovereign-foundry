@@ -8,6 +8,8 @@ import { setOf, clean } from '../src/spec.mjs';
 import { small, files } from './fixture.mjs';
 import { assets } from '../scripts/assets.mjs';
 import { root } from '../scripts/cubes.mjs';
+import { LIMIT } from '../vendor/store/record/record.mjs';
+import { readFileSync } from 'node:fs';
 
 const made = await build(small());
 const cubes = Object.fromEntries(made.mint.cubes.map((c) => [c.path, files()[c.path] ?? '']));
@@ -136,4 +138,10 @@ test('the summary quotes each line, names the gaps and keeps markup as text', ()
   assert.match(html, /Reviewer: Ada · 2026-12-23<br>/);
   assert.match(html, /read from their sources on 2026-12-23\./);
   assert.match(summaryHtml({ spec: {}, set: {}, bids: [] }), /Reviewer: not signed/);
+});
+
+test('the readers’ download and the record’s limit, as the product states them, are what the code says', () => {
+  const html = body(made.product.files['index.html']), code = readFileSync(new URL('../vendor/store/coordinator/readers.js', import.meta.url), 'utf8');
+  const parts = [...code.matchAll(/"url":"([^"]+)","bytes":(\d+)/g)].filter(([, url]) => !url.endsWith('reader_int8.onnx')), bytes = parts.reduce((n, [, , b]) => n + Number(b), 0);
+  assert.equal(parts.length, 8); assert.ok(html.includes(`The readers are downloaded once from this site, ${Math.round(bytes / 1e6)} MB, and run on this computer`)); assert.ok(html.includes(`It holds ${LIMIT.entries.toLocaleString('en-GB')} lines`));
 });
