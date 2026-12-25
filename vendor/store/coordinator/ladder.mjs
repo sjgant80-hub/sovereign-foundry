@@ -16,19 +16,21 @@
 //   earlier(entry, text)            → an answer kept before, held against the files open now: { line, who, is } or null    is: 'stands' its words are still there | 'gone' they are not | 'none' a person said the files do not answer it
 //   against(was, line)              → why a new answer needs a person when that one was given before, or '' when it does not
 //   standing(best, had, by, asks)   → how well the best line stands among the lines read so far      sheet(rows) → the answers as a table file
-// The rule. A line's standing is the deeper reader's score for it, raised as far as words, meaning and the small reader's own choice agree on it, and lowered by the entropy of the lines read, which is how open the
-// scores leave which of them it is, from 0 (one of them) to 1 (any of them): score × (1 + agree × agreement − doubt × entropy). It is stated when that is over the line. With both weights at nothing it is a plain fixed line on the score, and that is the
-// other rule in here (rule.use 'fixed'). Both were set on the same open questions by the same price, a wrong answer costing five right ones, and put to the same sealed ones; the one that did better there is in use.
+// The rule. A line's standing is the deeper reader's score for it, with something added for how far words, meaning and the small reader's own choice agree on it, and something taken off for the entropy of the lines read,
+// which is how open the scores leave which of them it is, from 0 (one of them) to 1 (any of them): score + agree × agreement − doubt × entropy. It is stated when that is over the line, and reading stops before the last
+// line only when it is over the higher mark, sure. With no weight on entropy it is a fixed line, and that is the other rule in here (rule.use 'fixed'). Both were set the same way on the same open questions: the weights are
+// the ones under which the standing says best how likely the line is to be right, and the line is where that is better than five to one, a wrong answer costing five right ones. Both were put to the same sealed questions, and
+// the one that did better there is in use.
 // Pure but for the hands it is given; input it cannot read goes to a person, never a throw.
 import R from '../record/record.mjs';
 import { asksFor, agree } from './kind.mjs';
 import { entropy } from './vendor/femto-cube/law.mjs';
 
-// depth: how many lines the deeper reader takes at most     line: what a standing must be over     after: how many more lines are read once a line stands, in case a better one follows
+// depth: how many lines the deeper reader takes at most     line: what a standing must be over     sure: what it must be over to stop before that many are read
 export const RULE = Object.freeze({
-  v: 'coordinator-rule/2', use: 'fixed', depth: 4,
-  entropy: Object.freeze({ agree: 0.75, doubt: 1.5, line: 1750000, after: 1 }),
-  fixed: Object.freeze({ agree: 0, doubt: 0, line: 1400000, after: 0 }),
+  v: 'coordinator-rule/3', use: 'fixed', depth: 4,
+  entropy: Object.freeze({ agree: 970000, doubt: 1210000, line: 1170000, sure: 1720000 }),
+  fixed: Object.freeze({ agree: 980000, doubt: 0, line: 1290000, sure: 1290000 }),
 });
 const SHARP = 4e-6;           // how sharply the deeper reader's scores are weighed against each other: a quarter of a million apart is e to one
 const arr = (x) => (Array.isArray(x) ? x : []);
@@ -114,7 +116,7 @@ export const likeliest = (had) => had.filter((x) => x.yes).reduce((a, x) => (a &
 export function standing(best, had, by, asks = null) {
   const rivals = had.filter((x) => x === best || !x.yes || !(x.line.quote === best.line.quote || agree(asks, x.line.quote, best.line.quote)));
   const pull = rivals.map((x) => Math.exp((x.score - best.score) * SHARP)), all = pull.reduce((a, b) => a + b, 0);
-  return best.score * (1 + by.agree * best.agree - by.doubt * (rivals.length > 1 ? entropy(pull.map((p) => p / all)) : 0));
+  return best.score + by.agree * best.agree - by.doubt * (rivals.length > 1 ? entropy(pull.map((p) => p / all)) : 0);
 }
 
 export const same = (a, b) => a.quote === b.quote || (a.where === b.where && (a.quote.includes(b.quote) || b.quote.includes(a.quote)));     // the same words are the same answer, whichever tool named the page
@@ -158,8 +160,8 @@ export async function climb({ question, book, files, hands, rule = RULE, again =
     for (const x of some) {
       tell('deep');
       const r = await hands.read(q, x.id); had.push({ agree: x.agree, score: r.score, yes: r.verdict === 'ANSWER' && !!r.line, line: r.line || x.line });
-      best = likeliest(had); clear = best !== null && standing(best, had, by, asks) > by.line;
-      if (clear && had.length - 1 - had.indexOf(best) >= by.after) break;
+      best = likeliest(had); const at = best === null ? -Infinity : standing(best, had, by, asks); clear = at > by.line;
+      if (at > by.sure) break;
     }
     // beside the answer, or for a person to choose from: the surest yes first, then what came nearest to one, then the likeliest that were not read
     const others = [...had.filter((x) => x !== best).sort((a, b) => b.yes - a.yes || b.score - a.score), ...L.read].map((x) => x.line).concat(L.near), line = best && best.line, read = `read ${lines(had.length)}`;

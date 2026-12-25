@@ -2,7 +2,8 @@
 // first. Pure: the same inputs give the same bytes, so CI can rebuild the committed page and compare.
 //   foundryHtml({ cubes, modules, assets, css, specs, built, record, vendor }) → string
 //   sideFiles({ sha, checked }) → { 'sw.js', 'manifest.webmanifest', 'icon.svg', 'llms.txt', 'robots.txt', 'sitemap.xml', 'catalog.md', '.nojekyll' }
-import { CREDITS, esc, expander, ps, ICON, PUBLISHER, FOUNDRY_URL } from '../product/page.mjs';
+import { CREDITS, esc, expander, ps, ICON, PUBLISHER, FOUNDRY_URL, bootstrap as starter } from '../product/page.mjs';
+import { locked } from '../vendor/store/page/lock.mjs';
 
 export const TITLE = 'Sovereign Foundry · A spec in. A proven product out.';
 export const LINE = 'Write or load the rules of a field. The Foundry assembles proven cubes, attacks the result with planted bugs, and hands you a one-file product, or names what is missing.';
@@ -111,7 +112,7 @@ function brochure(built) {
     ['the teams who check', 'Load the files, read the quoted line, sign. A refusal comes with the question to send back.'],
   ];
   const general = [
-    ['Security and data protection', ps('The Foundry and its products run in the browser. Files are read in memory and never sent anywhere.', 'There is no server, no account and no model call. The preview runs in a sandboxed frame.', 'A product loads nothing from another site, so your data stays with you as its only processor.')],
+    ['Security and data protection', ps('The Foundry and its products run in the browser. Files are read in memory and never sent anywhere.', 'The browser itself holds this page and every product to that: it refuses every request to an outside address and every script a page was not published with.', 'There is no server, no account and no model call. The preview runs in a sandboxed frame.', 'A product loads nothing from another site, so your data stays with you as its only processor.')],
     ['Deployment and roll-out', ps('Use this page, or save it and open it from disk. It works offline once opened.', 'Start with one field: write the spec with the person who owns the rules, check it on last quarter\'s files, then hand the built file to the team.')],
     ['Support and ownership', ps(`MIT licensed by ${PUBLISHER}: yours to keep, change and host.`, `The source, specs and cubes are public and pinned by hash. Questions and fixes go through <a href="${REPO}">the repository</a> or <a href="https://ai-nativesolutions.com/">ai-nativesolutions.com</a>.`)],
     ['Risks, answered straight', ps(`A record that says it another way is missed and shows as a refusal (${p.caught} of ${p.total} reworded procurement lines were found). Add the words your sector uses.`, 'A scanned page is flagged as unread.', 'The gate proves a product does what its spec says. The spec\'s author answers for what the law means.')],
@@ -161,7 +162,8 @@ load({ ...cubes, ...modules }, ['foundry/boot.mjs'])
 export function foundryHtml({ cubes, modules, assets, css, specs, built, record, vendor }) {
   const sorted = (o) => Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
   const proc = specs.procurement, risk = specs['site-risk'];
-  return `<!doctype html>
+  // the lock goes on last. The product shown in the preview is held to it as well as to its own, so its one script is named here too
+  return locked(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -329,7 +331,7 @@ ${limits(built)}
 <script type="module">${bootstrap(cubes['src/loader.mjs'])}</script>
 </body>
 </html>
-`;
+`, { frames: ['blob:'], also: [starter(cubes['src/loader.mjs'])] });
 }
 
 export function sideFiles({ sha, checked }) {

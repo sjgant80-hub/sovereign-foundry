@@ -6,7 +6,7 @@
 //                                    set: twelve letters that stand for exactly these pages and these words. A question is always put to the pages it was asked of, whatever is opened meanwhile
 //     .open(onProgress)            opens both readers     .isOpen()     .kept(): whether their files are in this browser already
 //   setOf(pages, digest)
-export const READERS = Object.freeze({ megabytes: 177, cache: 'privilege-models-r4', last: 'reader/reader_int8.4.bin', base: '/privilege/models/' });     // held to models.json by desk.test.mjs
+export const READERS = Object.freeze({ megabytes: 152, cache: 'privilege-models-r4', last: 'reader-2/reader_int8.3.bin', base: '/privilege/models/' });     // held to models.json by desk.test.mjs
 const hex = (b) => Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, '0')).join('');
 const sha256 = async (text) => hex(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
 

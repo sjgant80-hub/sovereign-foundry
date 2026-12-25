@@ -125,7 +125,9 @@ export function start({ document: d, cubes, specs, record }) {
       if (!r.ok) notes.push(['no', 'It did not pass its gate here.']);
       else {
         notes.push([r.sha256 === record.sha256 ? 'ok' : 'no', `Built here: sha-256 ${r.sha256.slice(0, 16)}, ${r.sha256 === record.sha256 ? 'the same as' : 'not the same as'} the command line build (${record.sha256.slice(0, 16)}).`]);
-        try {
+        // a copy kept elsewhere asks no other site: its lock would refuse, so it says what to do instead
+        if (new URL(record.url).origin !== win.location.origin) notes.push(['wait', `This copy asks no other site, so it did not fetch the live page. Download ${record.url} and use Check a product.`]);
+        else try {
           const res = await fetch(`${record.url}index.html`, { cache: 'no-store' });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const live = await sha256hex(new Uint8Array(await res.arrayBuffer()));

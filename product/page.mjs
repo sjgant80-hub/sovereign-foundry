@@ -5,6 +5,7 @@
 //   productFiles(input) → { 'index.html', 'spec.json', 'mint.json', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'README.md', 'LICENSE', 'llms.txt', 'robots.txt', 'sitemap.xml', '.nojekyll' }
 import { resolve as resolveMatrix, render as renderMatrix, quotesOf } from '../vendor/kernels/matrix/matrix.mjs';
 import { holds } from '../src/quotes.mjs';
+import { locked } from '../vendor/store/page/lock.mjs';
 
 export const CREDITS = [
   'Powered by the Konomi architecture, created by Thomas Frumkin.',
@@ -112,7 +113,7 @@ function brochure(spec) {
   const who = esc(spec.subject.who), one = esc(spec.subject.one);
   const roles = spec.roles.map((r) => expander(`For the ${r.role}`, ps(esc(r.gets)))).join('');
   const general = [
-    ['Security and data protection', ps('Everything runs in your browser. The files are read in memory and never sent anywhere; the page loads nothing from another site.', `The records of a ${who} are processed by you alone: the publisher never receives them.`, 'There is no server and no account to breach, and no model call leaves the machine.', 'A line or an answer is kept only when you save it: in this browser, on this computer, until you delete it.')],
+    ['Security and data protection', ps('Everything runs in your browser. The files are read in memory and never sent anywhere; the page loads nothing from another site.', 'The browser itself holds the page to this: it refuses every request to an outside address, from the page and from its readers, and every script the page was not published with.', `The records of a ${who} are processed by you alone: the publisher never receives them.`, 'There is no server and no account to breach, and no model call leaves the machine.', 'A line or an answer is kept only when you save it: in this browser, on this computer, until you delete it.')],
     ['Deployment and roll-out', ps('One HTML file. Open it from disk, put it on your intranet or serve it from any static host; it works offline once opened.', 'If you host it yourself, copy the readers’ files from this site’s <code>/privilege/models/</code> to the same place on your server. Without them the question box still answers from the record, finds the nearest lines by words, and leaves the choice to a person.', `Start with one ${one}: load it, read the quoted lines, sign, and keep the pack with it.`)],
     ['Support and ownership', ps(`MIT licensed by ${PUBLISHER}: yours to keep, change and host, with no licence fee and no per-seat charge.`, 'The source, the spec and every cube, pinned by hash, are public; questions and fixes go through the repository or <a href="https://ai-nativesolutions.com/">ai-nativesolutions.com</a>.')],
     ['Against what you use now', ps('A per-seat tool keeps your records on its servers and charges for each user.', 'A cloud model sends your records out, bills each use, and may answer the same question differently next time.', 'This file keeps your records on your machine, has no per-seat or per-use charge, and gives the same answer on every run.')],
@@ -158,7 +159,7 @@ const jsonLd = (spec) => json({
   ],
 });
 
-const bootstrap = (loader) => `${loader}
+export const bootstrap = (loader) => `${loader}
 const $ = (id) => document.getElementById(id);
 const cubes = JSON.parse($('cubes').textContent);
 const data = JSON.parse($('data').textContent);
@@ -171,7 +172,8 @@ export function pageHtml({ spec, set, mint, cubes, assets }) {
   const matrix = resolveMatrix([set], { mint }, cites(spec, set));
   const title = `${spec.name} · ${spec.headline}`;
   const many = esc(spec.subject.many), who = esc(spec.subject.who);
-  return `<!doctype html>
+  // the lock goes on last: the browser then refuses every outside address and every script but the one this page starts with
+  return locked(`<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -236,7 +238,7 @@ export function pageHtml({ spec, set, mint, cubes, assets }) {
 <h4>Ask the files, and keep what you proved</h4>
 <p class="note">One record for each ${who}, in this browser, shared by every tool on this site. Saved only when you press Save or Keep.</p>
 <div id="record"></div>
-${expander('How the record works', ps('Type a question, or paste a list, one to a line. It goes to the record first, then a small reader, then a deeper one, and whatever is still open comes to you with the nearest lines. An answer is always a line of a page. The readers come once from this site, 177 MB, and run on this computer.', 'A line goes in only if its words read back, word for word, from its page. An answer you overturned or referred on is never saved.', 'A question is answered with those lines, or not at all. Check them against the files later: a line whose page has changed stops being an answer.', 'The record stays in this browser, on this computer. Anyone who uses this browser can open it, so delete it when you are done on a shared one. It holds 5,000 lines.', 'Press Download this record to keep a copy. Clearing your browsing data deletes the record. A browser that has not agreed to keep it can clear it when the disk is short, and Safari clears it after seven days of use without a visit.', 'A copy loads back here, or on a colleague\'s computer. Each of its lines is checked against its page there before it counts as an answer.'))}
+${expander('How the record works', ps('Type a question, or paste a list, one to a line. It goes to the record first, then a small reader, then a deeper one, and whatever is still open comes to you with the nearest lines. An answer is always a line of a page. The readers come once from this site, 152 MB, and run on this computer.', 'A line goes in only if its words read back, word for word, from its page. An answer you overturned or referred on is never saved.', 'A question is answered with those lines, or not at all. Check them against the files later: a line whose page has changed stops being an answer.', 'The record stays in this browser, on this computer. Anyone who uses this browser can open it, so delete it when you are done on a shared one. It holds 5,000 lines.', 'Press Download this record to keep a copy. Clearing your browsing data deletes the record. A browser that has not agreed to keep it can clear it when the disk is short, and Safari clears it after seven days of use without a visit.', 'A copy loads back here, or on a colleague\'s computer. Each of its lines is checked against its page there before it counts as an answer.'))}
 </div>
 </div>
 <div id="panel-verify" role="tabpanel" aria-labelledby="tab-verify" hidden>
@@ -328,7 +330,7 @@ ${expander('What it does not do', spec.limits.map((l) => `<p>${esc(l)}</p>`).joi
 <script type="module">${bootstrap(cubes['src/loader.mjs'])}</script>
 </body>
 </html>
-`;
+`);
 }
 
 const swJs = (spec, sha) => `// offline copy of this product: the page is cached on the first visit and served from the cache when the network is away

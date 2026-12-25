@@ -1,6 +1,6 @@
 // kind.mjs — what kind of answer a question asks for, and whether a line could be that answer at all. "How long is the notice?" is not answered by a line with no length of time in it, however like the question it
-// reads; the top of an email says who wrote and when, and nothing else; and a form with its blanks still to fill in ("[Retention percentage]") says nothing of the deal that was made. Such a line is never read for an
-// answer and never stated.
+// reads; the top of an email says who wrote and when, and nothing else; a form with its blanks still to fill in ("[Retention percentage]") says nothing of the deal that was made; and a line that only asks ("Q4 How soon can
+// you start?") answers nothing. Such a line is never read for an answer and never stated.
 //   asksFor(question)      → { want: [kinds], says: 'a length of time' }, or null: a question that may be answered in any words (who, where, why, yes or no, or one this cannot tell) asks for no kind
 //   holds(asks, text)      → whether the text holds one of the kinds asked for; true when none is
 //   could(question)        → that test for the lines of a page: (text) → true when it could answer the question
@@ -63,9 +63,10 @@ export const holds = (asks, text) => !asks || asks.want.some((k) => VALUE[k].tes
 
 const HEAD = /^From: .*\b(?:To|Date|Sent|Subject): /, ASKS_HEAD = /\b(?:who|whom|whose|when|date|day|sent|send|subject|copied|emailed|wrote|written)\b/i;     // an email's top, and what may be asked of one
 const BLANK = /\[[A-Z][a-z]+(?: [a-z]+)*\]|_{4}/;
+const ONLY_ASKS = /^(?:[^.!?]*\?+\s*)+$/, ASKS_ASKED = /\b(?:ask|query|question|enquir|inquir|request|want(?:s|ed)? to know)/i;     // a line of questions and nothing else, and what may be answered by one: "What did the council ask?"
 export function could(question) {
-  const asks = asksFor(question), head = ASKS_HEAD.test(tidy(question));
-  return (text) => holds(asks, text) && !BLANK.test(text) && (head || !HEAD.test(tidy(text)));
+  const asks = asksFor(question), head = ASKS_HEAD.test(tidy(question)), asked = ASKS_ASKED.test(tidy(question));
+  return (text) => holds(asks, text) && !BLANK.test(text) && (head || !HEAD.test(tidy(text))) && (asked || !ONLY_ASKS.test(tidy(text)));
 }
 
 const values = (asks, text) => (asks ? asks.want : []).flatMap((k) => (EXACT[k] ? tidy(text).match(new RegExp(EXACT[k], 'gi')) || [] : [])).map((v) => v.toLowerCase().replace(/[\s,]/g, ''));
