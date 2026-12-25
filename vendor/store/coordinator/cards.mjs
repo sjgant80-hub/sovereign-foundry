@@ -97,11 +97,12 @@ export const CSS = `
 const FEW = ['none', 'one', 'two', 'three', 'four', 'five', 'six'];
 /** how(m, rule) → the fold under the box: what each step does under the rule in use, and what was measured (measured.mjs) */
 export const how = (m, { depth, use, [use]: by } = L.RULE) => `<details class="ask-how"><summary>How a question is answered</summary>
-<p>Four steps, the quickest first. Each one settles the question or passes it to the next.</p>
-<p><b>1. The record.</b> Press Keep under an answer and it is saved here. Ask the same question of the same files again and it comes back, once its line has been read on the page again. Lines saved under this name in our other tools are read with your files.</p>
-<p><b>2. Small reader.</b> A small model weighs every line by words and by meaning. It leaves out what cannot be the answer, such as a line with no date in it when you ask for a date, and passes on the likeliest. It never answers by itself.</p>
-<p><b>3. Deeper reader.</b> A larger model reads those one at a time, at most ${FEW[depth]}, and stops ${by.sure > by.line ? 'early only when it is sure' : 'at the first clear yes'}. A yes is clear when its score${by.agree ? ', raised where words and meaning agree,' : ''} passes a mark fixed before the test. Nothing is stated without one.</p>${by.doubt ? `
+<p>Four steps, the quickest first. Each one settles the question or passes it on.</p>
+<p><b>1. The record.</b> Press Keep under an answer and it is saved here. Ask the same files the same question again and it comes straight back, once its line is checked on the page. What you saved under this name in our other tools is searched with your files.</p>
+<p><b>2. Small reader.</b> A small model compares your question with every line, by words and by meaning. It drops what cannot be the answer, such as a line with no date when you ask for a date, and hands on the closest. It never answers by itself.</p>
+<p><b>3. Deeper reader.</b> A larger model reads those one at a time, ${FEW[depth]} at most, and scores how surely each answers you. ${by.sure > by.line ? 'It stops early only when it is sure. Your answer is the line that passes a mark set before the test.' : 'It stops at the first to pass a mark that was set before the test. That is your answer.'} If no line passes, it gives none.</p>${by.doubt ? `
 <p>A line is stated only when it stands clear of the others. How open the choice still is, is measured as entropy, the estate’s reading of GEP by Gary W. Floyd. Lines that give the same figure back each other up.</p>` : ''}
 <p><b>4. A person.</b> Anything still unclear comes to you with the nearest lines. Choose one, paste the right words, say the files do not answer it, or leave it on the list.</p>
-<p>An answer is always a line of a page, never written by a model. If the answer takes more than one line, ask for each part. Both readers run in this browser: their files come once from this site, and your files and questions are never sent.</p>${m ? `
+<p>An answer is always a line copied word for word from one of your pages, with its file and page beside it, so you can check it. If the answer takes more than one line, ask for each part.</p>
+<p>Both readers run inside this browser. They are downloaded once from this site. Your files and questions are never sent.</p>${m ? `
 <p>${m}</p>` : ''}</details>`;
